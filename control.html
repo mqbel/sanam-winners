@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم الإعلان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c160f;--p1:#132018;--p2:#18271c;--p3:#1f3123;--line:rgba(233,200,74,.18);--line2:rgba(255,255,255,.08);
+  --gold:#f5d000;--gold2:#e9c84a;--gold3:#c9a227;--txt:#f1efe4;--mut:#98a394;--ok:#3cc26a;--warn:#f0a020;--bad:#e05050;
+  --font:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.5 var(--font);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;padding:12px 22px;background:rgba(12,22,15,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.top h1{font-size:19px;color:var(--gold2);font-weight:700;white-space:nowrap}
+.conn span{white-space:nowrap}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+@media(max-width:980px){.ent{grid-template-columns:1fr}.elist{max-height:260px}.g4{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}}
+.top .sp{flex:1}
+.conn{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.conn i{width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.conn.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.conn.on{color:var(--txt)}
+.btn{background:var(--p3);border:1px solid var(--line2);border-radius:9px;padding:8px 14px;cursor:pointer;white-space:nowrap;transition:background .15s}
+.btn:hover{background:#28402d}
+.btn.pri{background:var(--gold);color:#1d1a0a;border-color:var(--gold);font-weight:700}
+.btn.pri:hover{background:#ffe03a}
+.btn.ghost{background:transparent}
+.btn.bad{color:#ffb0b0;border-color:rgba(224,80,80,.4)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 560px;gap:20px;padding:18px 22px 60px;align-items:start}
+@media(max-width:1250px){.wrap{grid-template-columns:1fr}.live{position:static!important}}
+.card{background:var(--p1);border:1px solid var(--line2);border-radius:14px}
+.approve{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:14px;border-radius:14px;border:1px solid}
+.approve.clean{background:rgba(60,194,106,.08);border-color:rgba(60,194,106,.35)}
+.approve.dirty{background:rgba(240,160,32,.1);border-color:rgba(240,160,32,.5)}
+.approve .msg{flex:1}
+.approve b{display:block;font-size:15px}
+.approve span{color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line2);border-radius:10px;padding:9px 16px;cursor:pointer}
+.tabs button.on{background:var(--p3);border-color:var(--gold3);color:var(--gold2);font-weight:700}
+.tabs .cnt{display:inline-block;margin-inline-start:6px;background:rgba(255,255,255,.08);border-radius:20px;padding:0 8px;font-size:12px}
+.pane{padding:18px}
+h3{font-size:15px;color:var(--gold2);margin:4px 0 12px}
+.note{color:var(--mut);font-size:13px}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0}
+.fld label{color:var(--mut);font-size:12.5px}
+.fld input,.fld select{background:#0f1b13;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;min-width:0}
+.fld input:focus,.fld select:focus{outline:1px solid var(--gold3)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 14px}
+.chk{display:flex;gap:8px;align-items:center;margin-bottom:12px;cursor:pointer}
+.imgf{display:flex;gap:10px;align-items:center}
+.imgf .th{width:62px;height:62px;border-radius:9px;background:#0f1b13;border:1px dashed var(--line2);overflow:hidden;flex:none;display:grid;place-items:center;color:var(--mut);font-size:11px}
+.imgf .th img{width:100%;height:100%;object-fit:cover}
+.imgf input[type=file]{min-width:0;flex:1;font-size:12px}
+/* entries */
+.ent{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px}
+.elist{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto;padding-inline-end:4px}
+.ei{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--p2);border:1px solid transparent;cursor:pointer}
+.ei:hover{border-color:var(--line2)}
+.ei.on{border-color:var(--gold3);background:var(--p3)}
+.ei .av{width:38px;height:38px;border-radius:8px;background:#0f1b13;overflow:hidden;flex:none}
+.ei .av img{width:100%;height:100%;object-fit:cover}
+.ei .nm{flex:1;min-width:0}
+.ei .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ei .nm small{color:var(--mut)}
+.ei .sc{color:var(--gold2);font-weight:700}
+.miss{color:var(--warn)!important}
+.finalbox{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 16px;border-radius:12px;background:linear-gradient(180deg,#f2dc7a,#d8b84c);color:#1d1a0a}
+#score{width:130px;background:rgba(255,255,255,.45);border:1px solid rgba(0,0,0,.25);border-radius:8px;padding:4px 10px;text-align:center;direction:ltr;font-weight:700}
+#score.over{background:#ffd0d0;outline:2px solid var(--bad)}
+/* ranking */
+table.rk{width:100%;border-collapse:separate;border-spacing:0 6px}
+table.rk td{background:var(--p2);padding:10px 12px}
+table.rk td:first-child{border-radius:0 10px 10px 0}
+table.rk td:last-child{border-radius:10px 0 0 10px}
+table.rk th{color:var(--mut);font-weight:500;text-align:right;padding:0 12px;font-size:12.5px}
+table.rk tr.in td{background:var(--p3)}
+.place{display:inline-flex;align-items:center;justify-content:center;min-width:88px;padding:4px 10px;border-radius:8px;font-weight:700;font-size:13px}
+.pl1{background:linear-gradient(180deg,#fff27a,#f5c800);color:#1d1a0a}
+.pl2{background:linear-gradient(180deg,#f4f6f8,#b9c0c8);color:#1b1f24}
+.pl3{background:linear-gradient(180deg,#e7b07a,#b97a3f);color:#1d1307}
+.plx{background:rgba(233,200,74,.15);color:var(--gold2)}
+.plout{background:rgba(255,255,255,.05);color:var(--mut);font-weight:500}
+.tie{display:inline-block;margin-inline-start:6px;background:rgba(240,160,32,.18);color:var(--warn);border-radius:6px;padding:0 6px;font-size:12px}
+.mode{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pillm{padding:4px 10px;border-radius:20px;font-size:12.5px;background:rgba(255,255,255,.06)}
+.pillm.auto{background:rgba(60,194,106,.15);color:#8fe0a8}
+.pillm.man{background:rgba(240,160,32,.15);color:var(--warn)}
+/* live */
+.live{position:sticky;top:76px;display:flex;flex-direction:column;gap:12px}
+.pv{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000}
+.pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.pv .tag{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 8px;font-size:12px;color:var(--mut);z-index:2}
+.ctrl{display:grid;grid-template-columns:auto auto 1fr;gap:8px}
+.ctrl .next{font-size:18px;padding:12px}
+.nowbox{padding:12px 14px}
+.nowbox .k{color:var(--mut);font-size:12px}
+.nowbox .v{font-size:16px;font-weight:700}
+.nowbox .who{color:var(--gold2);font-size:13px}
+.steps{max-height:330px;overflow:auto;padding:6px}
+.st{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--mut)}
+.st:hover{background:var(--p2)}
+.st.done{color:#6c7a69}
+.st.cur{background:var(--gold);color:#1d1a0a;font-weight:700}
+.st .i{width:22px;text-align:center;font-size:12px;opacity:.7}
+.st .who{margin-inline-start:auto;font-size:12.5px;opacity:.85}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+kbd{background:#223226;border:1px solid var(--line2);border-radius:4px;padding:0 6px;font-family:inherit;font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--p3);border:1px solid var(--gold3);border-radius:10px;padding:10px 18px;transition:transform .3s;z-index:50}
+.toast.on{transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>لوحة تحكم إعلان الفائزين</h1>
+  <div class="conn" id="conn"><i></i><span id="connT">شاشة الجمهور غير متصلة</span></div>
+  <div class="sp"></div>
+  <button class="btn" onclick="openAudience()">فتح شاشة الجمهور ↗</button>
+  <button class="btn ghost" onclick="exportData()">تصدير</button>
+  <button class="btn ghost" onclick="$('imp').click()">استيراد</button>
+  <input type="file" id="imp" accept=".json" hidden onchange="importData(this.files[0]);this.value=''">
+</div>
+
+<div class="wrap">
+  <main>
+    <div class="approve" id="approve"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="card pane" id="pane"></div>
+  </main>
+
+  <aside class="live">
+    <div class="pv"><span class="tag">معاينة — تعرض تعديلاتك قبل الاعتماد</span><iframe id="pv" src="index.html?preview=1" title="معاينة"></iframe></div>
+    <div class="card nowbox"><div class="row" style="justify-content:space-between">
+      <div><div class="k">على شاشة الجمهور الآن</div><div class="v" id="nowV">—</div><div class="who" id="nowW"></div></div>
+      <div style="text-align:left"><div class="k">التالي</div><div class="v" id="nextV" style="font-size:14px">—</div><div class="who" id="nextW"></div></div>
+    </div></div>
+    <div class="ctrl">
+      <button class="btn" onclick="startShow()" title="R">⟲ ابدأ العرض</button>
+      <button class="btn" onclick="step(-1)" title="←">السابق</button>
+      <button class="btn pri next" onclick="step(1)" title="مسافة">التالي ◀</button>
+    </div>
+    <div class="row" style="margin-bottom:8px"><button class="btn" id="songB" onclick="toggleSong()">تشغيل الشيلة</button><label class="chk note" style="margin:0"><input type="checkbox" id="loopC" onchange="setLoop(this.checked)"> تكرار الشيلة</label></div>
+    <div class="note" id="songT" style="margin-bottom:8px"></div>
+    <div class="row note"><label class="chk" style="margin:0"><input type="checkbox" id="snd" onchange="setSound(this.checked)"> الصوت على شاشة الجمهور</label>
+      <span style="margin-inline-start:auto"><kbd>مسافة</kbd> التالي · <kbd>←</kbd> السابق</span></div>
+    <div class="card steps" id="steps"></div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= model ================= */
+const PLACE_NAMES={1:'الأول',2:'الثاني',3:'الثالث'};
+const SLOT=['يمين','وسط','يسار'];
+const COLORS=['شعل','صفر','حمر','شقح','وضح','مجاهيم'];
+// names used before the camel colours; saved data may still hold them
+const OLD_COLORS={'أحمر':'حمر','أصفر':'صفر','أبيض':'وضح','أسود':'مجاهيم','أخضر':'شعل','أزرق':'شعل'};
+const fixColors=()=>C.entries.forEach(e=>e.color=OLD_COLORS[e.color]||e.color);
+const $=id=>document.getElementById(id);
+const f2=n=>String(Math.round((+n||0)*100)/100);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const finalScore=e=>+e.score||0;
+const hasScores=e=>e.score!==''&&e.score!=null;
+
+function newEntry(){return {id:uid(),name:'',entry:'',owner:'',color:'شعل',camelImg:'',score:''}}
+function defaults(){
+  const entries=[['الشعلة',85],['الدرعية',94],['الناصرات',90]].map(([name,score],i)=>({...newEntry(),name,entry:String(5592+i*311),owner:'اسم المالك',score}));
+  return {rev:1,sentRev:0,mode:'auto',order:entries.map(e=>e.id),entries,
+    settings:{line1:'مهرجان الملك عبدالعزيز للإبل 11',line2:'شوط سنام الرقمي لفئة فرديّة رقميّة شعل',flags:{1:'',2:'',3:''},chroma:'#00ff00',
+      waitEnabled:false,waitMode:'duration',waitMinutes:2,waitAt:'',countSecs:5,autoReveal:0,sound:true,songLoop:false}};
+}
+let C=defaults(),sent=null,tab='entries',sel=null;
+
+/* persistence */
+const DB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('winners-control',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');
+  q.onsuccess=()=>{this.db=q.result;res()};q.onerror=()=>res()}catch(e){res()}})},
+  get(k){return new Promise(res=>{if(!this.db)return res(null);const t=this.db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>res(null)})},
+  set(k,v){if(!this.db)return;try{this.db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}};
+let saveT;
+function touch(rerender){C.rev++;clearTimeout(saveT);saveT=setTimeout(()=>{DB.set('C4',C);syncPreview()},350);renderApprove();if(rerender)render()}
+
+/* ranking */
+function ranked(){
+  if(C.mode==='auto')return C.entries.map((e,i)=>[e,i]).sort((a,b)=>finalScore(b[0])-finalScore(a[0])||a[1]-b[1]).map(x=>x[0]);
+  const m=new Map(C.entries.map(e=>[e.id,e]));const r=C.order.map(id=>m.get(id)).filter(Boolean);
+  C.entries.forEach(e=>{if(!r.includes(e))r.push(e)});return r;
+}
+const N=()=>3;
+function buildS(){ // audience gets only what the screen shows, in the contestants' own order
+  const r=ranked();
+  return {settings:{...C.settings},contestants:C.entries.map(e=>({name:e.name,owner:e.owner,entry:e.entry,color:e.color,camelImg:e.camelImg,score:finalScore(e),place:r.indexOf(e)+1}))};
+}
+function problems(){
+  const p=[],r=ranked();if(!C.settings.line1.trim()||!C.settings.line2.trim())p.push('العبارة فوق ناقصة');
+  C.entries.forEach((e,i)=>{const n=e.name.trim()||`متسابق ${i+1}`;if(!e.name.trim())p.push(`متسابق ${i+1} بدون اسم ناقة`);if(!e.owner.trim())p.push(`«${n}» بدون مالك`);
+    if(!hasScores(e))p.push(`«${n}» بدون نتيجة`);else if(e.score<0||e.score>100)p.push(`نتيجة «${n}» لازم تكون من 0 إلى 100`)});
+  r.slice(0,-1).forEach((e,i)=>{const nx=r[i+1],a=f2(finalScore(e)),b=f2(finalScore(nx));
+    if(a===b&&C.mode==='auto')p.push(`تعادل بين «${e.name}» و«${nx.name}» — حدد الترتيب يدوياً`);
+    else if(+a<+b)p.push(`المركز ${PLACE_NAMES[i+1]} نتيجته أقل من المركز ${PLACE_NAMES[i+2]}`)});
+  return p;
+}
+
+/* ================= steps (same list as STEPS in index.html) ================= */
+const STEPS=[{t:'lineup'},{t:'count',places:[3]},{t:'reveal',places:[3]},{t:'count',places:[1,2]},{t:'reveal',places:[1,2]}];
+const steps=()=>STEPS;
+function stepText(st){const w=st.places?.length>1?'المركزين الأول والثاني':'المركز الثالث';
+  return st.t==='lineup'?'عرض المتسابقين الثلاثة':st.t==='count'?'العد قبل '+w:'كشف '+w}
+function stepWho(st,src){if(st.t!=='reveal')return '';
+  return st.places.map(p=>{const c=src.contestants.find(c=>c.place===p);return c?`${c.owner||c.name||'—'} ${f2(c.score)}%`:'—'}).join(' / ')}
+
+/* ================= link with screens ================= */
+const audOn=()=>!!aud&&!aud.closed&&Date.now()-audSeen<4500;
+let aud=null,audSeen=0,liveCur=0,waitTarget=null,pvCur=0,started=false;
+const pv=$('pv');
+function toAud(m){try{if(aud&&!aud.closed)aud.postMessage(m,'*')}catch(e){}}
+function toPv(m){try{pv.contentWindow.postMessage(m,'*')}catch(e){}}
+function openAudience(){
+  if(!sent)approve(true); // nothing approved yet: send the current data so the contestants show at once
+  const w=window.open('index.html','sanam-audience','popup=yes,width=1280,height=720');
+  if(w){aud=w;toast('اسحب النافذة لشاشة العرض ثم انقر عليها نقرتين لملء الشاشة')}else toast('المتصفح منع فتح النافذة — اسمح بالنوافذ المنبثقة');
+}
+addEventListener('message',e=>{const m=e.data;if(!m||!m.type||m.preview===undefined)return;
+  if(m.preview){if(typeof m.cur==='number'){pvCur=m.cur;if(!audOn()&&started&&m.type==='status'&&pvCur!==liveCur){liveCur=pvCur;renderLive()}}
+    if(m.type==='hello'&&m.boot)syncPreview(true);return}
+  aud=e.source;audSeen=Date.now();if('song' in m){songOn=m.song;audioOk=m.audio}renderConn();renderSong();
+  if(m.type==='hello'&&m.boot&&sent){toAud({type:'state',S:sent,cur:liveCur,waitTarget,started});toAud({type:'sound',on:C.settings.sound});toAud({type:'songLoop',on:!!C.settings.songLoop})}
+  if(m.boot)return;
+  if(m.blank===false&&!started){started=true;renderLive()} // panel was reloaded mid-show
+  if(typeof m.cur==='number'&&m.cur!==liveCur){liveCur=m.cur;renderLive();if(pvCur!==liveCur)toPv({type:'go',i:liveCur,waitTarget})}
+});
+setInterval(()=>{renderConn();renderSong()},1000);
+let pvT;function syncPreview(now){clearTimeout(pvT);pvT=setTimeout(()=>toPv({type:'state',S:buildS(),cur:liveCur,waitTarget}),now?0:400)}
+pv.addEventListener('load',()=>syncPreview(true));
+
+function computeWait(){const s=C.settings;if(!s.waitEnabled)return null;
+  if(s.waitMode==='at'&&s.waitAt){const [h,m]=s.waitAt.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);return d.getTime()}
+  return Date.now()+(+s.waitMinutes||0)*60000}
+function guardSent(){
+  if(!sent){if(!confirm('ما اعتمدت الترتيب للحين. أعتمده وأرسله لشاشة الجمهور الحين؟'))return false;approve(true)}
+  else if(C.rev!==C.sentRev&&!confirm('فيه تعديلات ما اعتمدتها — الجمهور بيشوف النسخة المعتمدة القديمة. تكمل؟'))return false;
+  return true}
+function startShow(){if(guardSent())show(0,computeWait())}
+function step(d){if(!started)return startShow();const i=Math.max(0,Math.min(STEPS.length-1,liveCur+d));if(i!==liveCur&&guardSent())show(i,null)}
+function goTo(i){if(guardSent())show(i,i?null:computeWait())}
+function show(i,wait){waitTarget=wait;liveCur=i;
+  if(started){const m={type:'go',i,waitTarget};toAud(m);toPv(m)}
+  else{started=true;toAud({type:'state',S:sent,cur:i,waitTarget,started});toPv({type:'go',i,waitTarget})}
+  renderLive()}
+let songOn=false,audioOk=true;
+function toggleSong(){if(!audOn())return toast('افتح شاشة الجمهور أول');if(songOn&&!confirm('توقف الشيلة؟'))return;toAud({type:'song',on:!songOn})}
+function setLoop(on){C.settings.songLoop=on;if(sent){sent.settings.songLoop=on;DB.set('sent4',sent)}toAud({type:'songLoop',on});DB.set('C4',C);renderSong()}
+function renderSong(){$('loopC').checked=!!C.settings.songLoop;const on=audOn()&&songOn;$('songB').textContent=on?'إيقاف الشيلة':'تشغيل الشيلة';
+  const bad=audOn()&&!audioOk;$('songT').style.color=bad?'var(--bad)':'';
+  $('songT').textContent=bad?'المتصفح كاتم الصوت — انقر مرة وحدة على شاشة الجمهور':on?(C.settings.sound?(C.settings.songLoop?'الشيلة شغالة وتتكرر لين توقفها':'الشيلة شغالة وتنتهي لحالها إذا خلصت'):'الشيلة شغالة لكن الصوت مقفل'):'تبدأ لحالها مع أول عد تنازلي'}
+function setSound(on){C.settings.sound=on;if(sent){sent.settings.sound=on;DB.set('sent4',sent)}renderSong();toAud({type:'sound',on});DB.set('C4',C)}
+function approve(silent){
+  const p=problems();
+  if(!silent&&p.length&&!confirm('تنبيه:\n• '+p.join('\n• ')+'\n\nتعتمد الترتيب كذا؟'))return;
+  sent=buildS();C.sentRev=C.rev;DB.set('C4',C);DB.set('sent4',sent);
+  toAud({type:'state',S:sent,cur:liveCur,waitTarget,started});renderApprove();renderLive();toast('تم اعتماد الترتيب وإرساله لشاشة الجمهور');
+}
+
+/* ================= render ================= */
+function render(){renderTabs();renderPane();renderApprove();renderLive()}
+function renderConn(){const on=audOn();$('conn').classList.toggle('on',!!on);
+  $('connT').textContent=on?'شاشة الجمهور متصلة':'شاشة الجمهور غير متصلة'}
+function renderApprove(){
+  const dirty=C.rev!==C.sentRev,p=problems(),el=$('approve');
+  el.className='approve '+(dirty?'dirty':'clean');
+  el.innerHTML=`<div class="msg">${dirty?`<b>⚠ فيه تعديلات ما اعتمدتها</b><span>${sent?'الجمهور يشوف النسخة المعتمدة السابقة. المعاينة يسار تعرض تعديلاتك.':'ما فيه ترتيب معتمد للحين — الجمهور ما يشوف شي من بياناتك.'}</span>`
+    :`<b>✓ الترتيب معتمد ومرسل لشاشة الجمهور</b><span>أي تعديل بعد الحين ما يوصل للجمهور إلا بعد ما تعتمده.</span>`}
+    ${p.length?`<span class="miss" style="display:block;margin-top:4px">${p.map(esc).join(' · ')}</span>`:''}</div>
+    <button class="btn pri" onclick="approve()" ${dirty?'':'disabled'}>اعتماد وإرسال للشاشة</button>`;
+}
+function renderTabs(){
+  const t=[['entries','المتسابقون'],['rank','الترتيب والمراكز'],['settings','الإعدادات']];
+  $('tabs').innerHTML=t.map(([k,n,c])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${n}${c!=null?`<span class="cnt num">${c}</span>`:''}</button>`).join('');
+}
+function renderLive(){
+  const st=steps(),src=sent||buildS();liveCur=Math.min(liveCur,st.length-1);
+  $('nowV').textContent=started?stepText(st[liveCur]):'انتظار البداية';$('nowW').textContent=started?stepWho(st[liveCur],src):'';
+  const nx=started?st[liveCur+1]:st[0];$('nextV').textContent=nx?stepText(nx):'نهاية العرض';$('nextW').textContent=nx?stepWho(nx,src):'';
+  $('steps').innerHTML=st.map((s,i)=>`<div class="st ${!started?'':i===liveCur?'cur':i<liveCur?'done':''}" onclick="goTo(${i})"><span class="i num">${i+1}</span><span>${stepText(s)}</span><span class="who">${esc(stepWho(s,src))}</span></div>`).join('');
+  $('snd').checked=!!C.settings.sound;
+}
+
+/* fields bound to C by path */
+function get(path){return path.split('.').reduce((o,k)=>o?.[k],C)}
+function set(path,v,rer){const ks=path.split('.');let o=C;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks.at(-1)]=v;touch(rer);
+  if(!rer&&tab==='entries'&&/^entries\.\d+\.(name|owner)$/.test(path)){const it=document.querySelector(ks[2]==='name'?'.ei.on b':'.ei.on small');if(it)it.textContent=v||(ks[2]==='name'?'بدون اسم':'—')}}
+function inp(label,path,type='text',extra='',rer=false){return `<div class="fld"><label>${label}</label><input type="${type}" value="${esc(get(path))}" ${extra}
+  oninput="set('${path}',this.type==='number'?+this.value:this.value,${rer})"></div>`}
+function selF(label,path,opts,rer=false){const v=get(path);return `<div class="fld"><label>${label}</label><select onchange="set('${path}',isNaN(this.value)||this.value===''?this.value:+this.value,${rer})">
+  ${opts.map(o=>Array.isArray(o)?o:[o,o]).map(([a,b])=>`<option value="${esc(a)}" ${String(v)===String(a)?'selected':''}>${b}</option>`).join('')}</select></div>`}
+function chk(label,path,rer=true){return `<label class="chk"><input type="checkbox" ${get(path)?'checked':''} onchange="set('${path}',this.checked,${rer})"> ${label}</label>`}
+function imgF(label,path){const v=get(path);return `<div class="fld"><label>${label}</label><div class="imgf"><div class="th">${v?`<img src="${v}">`:'لا يوجد'}</div>
+  <input type="file" accept="image/*" onchange="loadImg(this.files[0],'${path}')">${v?`<button class="btn sm bad" onclick="set('${path}','',true)">حذف</button>`:''}</div></div>`}
+function loadImg(file,path,max=1600){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);const data=c.toDataURL(/png|svg/.test(file.type)?'image/png':'image/jpeg',.88);
+  set(path,data,true)};im.onerror=()=>toast('الصورة ما انفتحت، جرّب PNG أو JPG');im.src=r.result};r.readAsDataURL(file)}
+
+function renderPane(){
+  const P=$('pane');
+  if(tab==='entries')P.innerHTML=entriesPane();
+  else if(tab==='rank')P.innerHTML=rankPane();
+  else{const s='settings.';P.innerHTML=`<h3>العرض</h3>
+    <div class="g3">${selF('لون الكروما',s+'chroma',[['#00ff00','أخضر 00FF00'],['#0000ff','أزرق 0000FF'],['#ff00ff','وردي FF00FF']])}${inp('ثواني العد قبل الكشف',s+'countSecs','number','min="1" max="10"')}${inp('انتقال تلقائي بعد كشف الثالث (ث، 0 يدوي)',s+'autoReveal','number','min="0"')}</div>
+    <h3>العبارة فوق يمين</h3>${inp('السطر الأول',s+'line1')}${inp('السطر الثاني',s+'line2')}
+    <h3>البيارق</h3><p class="note" style="margin-bottom:8px">البيارق الأصلية مركّبة، وتظهر يمين تحت داخل فريم الفائز لحظة إعلان مركزه. ارفع صورة هنا فقط إذا تبي تبدّل واحد منها (PNG بخلفية شفافة).</p>
+    <div class="g3">${[1,2,3].map(p=>imgF('تبديل بيرق المركز '+PLACE_NAMES[p],s+'flags.'+p)).join('')}</div>
+    <h3>عداد وقت قبل أول كشف (اختياري)</h3>${chk('يظهر فوق المتسابقين، ولما يخلص يبدأ عد المركز الثالث لحاله',s+'waitEnabled')}
+    <div class="g3">${selF('الطريقة',s+'waitMode',[['duration','مدة بالدقائق'],['at','وقت محدد']])}${inp('المدة (دقائق)',s+'waitMinutes','number','min="0" step="0.5"')}${inp('الوقت',s+'waitAt','time')}</div>
+    <h3>البيانات</h3><button class="btn bad" onclick="resetAll()">مسح كل شي والرجوع للبيانات التجريبية</button>`}
+}
+function entriesPane(){
+  if(!C.entries.find(e=>e.id===sel))sel=C.entries[0]?.id||null;
+  const list=C.entries.map((e,i)=>`<div class="ei ${e.id===sel?'on':''}" onclick="sel='${e.id}';renderPane()"><span class="note">${SLOT[i]}</span><div class="av">${e.camelImg?`<img src="${e.camelImg}">`:''}</div>
+    <div class="nm"><b class="${e.name?'':'miss'}">${esc(e.name||'بدون اسم')}</b><small>${esc(e.owner||'—')}</small></div><span class="sc num ${hasScores(e)?'':'miss'}">${hasScores(e)?f2(finalScore(e)):'—'}</span></div>`).join('');
+  const i=C.entries.findIndex(e=>e.id===sel),e=C.entries[i];
+  let ed='<p class="note">أضف أول مطية.</p>';
+  if(e){const b=`entries.${i}.`;
+    ed=`<div class="g4">${inp('اسم الناقة',b+'name')}${inp('رقم الاشتراك',b+'entry')}${selF('لون الشوط',b+'color',COLORS)}</div>
+      <div class="g2">${inp('اسم المالك',b+'owner')}${imgF('شكل الناقة (يظهر تحت مربع الكروما)',b+'camelImg')}</div>
+      <label class="finalbox"><span>النتيجة النهائية من 100</span><span class="num" style="font-size:30px;font-weight:700"><input id="score" type="number" min="0" max="100" step="any" value="${e.score}" placeholder="0" oninput="scoreIn(${i},this)">%</span></label>
+      <div class="row" style="margin-top:14px;justify-content:space-between"><span class="note">الترتيب الحالي: <b id="rkNow" style="color:var(--gold2)">${rankOf(e)}</b></span>
+        <span class="row"><span class="note">مكانه على الشاشة: ${SLOT[i]}</span><button class="btn sm" ${i?'':'disabled'} onclick="moveSlot(${i},-1)">لليمين</button><button class="btn sm" ${i<2?'':'disabled'} onclick="moveSlot(${i},1)">لليسار</button></span></div>`}
+  return `<div class="ent"><div><div class="elist">${list}</div></div><div>${ed}</div></div>`;
+}
+function rankOf(e){return 'المركز '+PLACE_NAMES[ranked().indexOf(e)+1]}
+function moveSlot(i,d){const a=C.entries;[a[i],a[i+d]]=[a[i+d],a[i]];touch(true)}
+function scoreIn(i,el){const e=C.entries[i];e.score=el.value===''?'':+el.value;el.classList.toggle('over',e.score<0||e.score>100);
+  $('rkNow').textContent=rankOf(e);const it=document.querySelector('.ei.on .sc');it.textContent=hasScores(e)?f2(e.score):'—';it.classList.toggle('miss',!hasScores(e));touch()}
+
+function rankPane(){
+  const r=ranked(),n=N();
+  const rows=r.map((e,i)=>{const pl=i+1,fs=finalScore(e),prev=r[i-1],nx=r[i+1];
+    const tie=hasScores(e)&&((prev&&f2(finalScore(prev))===f2(fs))||(nx&&f2(finalScore(nx))===f2(fs)));
+    const cls=pl>n?'plout':pl<=3?'pl'+pl:'plx';
+    return `<tr class="${pl<=n?'in':''}"><td><span class="place ${cls}">${pl<=n?'المركز '+PLACE_NAMES[pl]:'خارج المراكز'}</span></td>
+      <td><b>${esc(e.name||'بدون اسم')}</b>${tie?'<span class="tie">تعادل</span>':''}<div class="note">${esc(e.owner)}</div></td>
+      <td class="num">${esc(e.entry)}</td><td class="num" style="color:var(--gold2);font-weight:700;font-size:16px">${hasScores(e)?f2(fs):'—'}</td>
+      <td style="white-space:nowrap"><button class="btn sm" ${i?'':'disabled'} onclick="move('${e.id}',-1)" title="رفع">▲</button>
+        <button class="btn sm" ${i<r.length-1?'':'disabled'} onclick="move('${e.id}',1)" title="تنزيل">▼</button>
+        <button class="btn sm ghost" onclick="tab='entries';sel='${e.id}';render()">تعديل</button></td></tr>`}).join('');
+  return `<div class="mode"><h3 style="margin:0">ترتيب المراكز</h3>
+    <span class="pillm ${C.mode==='auto'?'auto':'man'}">${C.mode==='auto'?'تلقائي حسب النتيجة النهائية':'ترتيب يدوي'}</span>
+    <span style="flex:1"></span>
+    ${C.mode==='manual'?`<button class="btn" onclick="autoRank()">رجوع للترتيب التلقائي حسب الدرجة</button>`:''}</div>
+    <p class="note" style="margin-bottom:8px">تقدر ترفع أو تنزل أي متسابق بالأسهم (يتحول الترتيب ليدوي)، مفيد عند التعادل أو قرار اللجنة.
+    ما يوصل شي للجمهور إلا بعد زر <b>اعتماد وإرسال للشاشة</b>.</p>
+    <table class="rk"><tr><th>المركز</th><th>الناقة / المالك</th><th>رقم الاشتراك</th><th>النتيجة</th><th></th></tr>${rows||'<tr><td colspan="5" class="note">ما فيه مطايا.</td></tr>'}</table>`;
+}
+function move(id,d){const r=ranked().map(e=>e.id);const i=r.indexOf(id),j=i+d;if(j<0||j>=r.length)return;[r[i],r[j]]=[r[j],r[i]];C.order=r;C.mode='manual';touch(true)}
+function autoRank(){C.mode='auto';C.order=ranked().map(e=>e.id);touch(true)}
+
+/* data */
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(C)],{type:'application/json'}));
+  a.download=`بيانات-الإعلان-${new Date().toISOString().slice(0,10)}.json`;a.click()}
+function importData(f){if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.entries)||d.entries.length!==3||d.entries.some(e=>e.score===undefined))throw 0;
+  C={...defaults(),...d,settings:{...defaults().settings,...d.settings}};fixColors();C.rev++;DB.set('C4',C);syncPreview();render();toast('تم الاستيراد — راجع واعتمد')}catch(e){alert('الملف غير صالح: لازم يكون تصدير من هذي اللوحة وفيه ثلاث متسابقين')}})}
+function resetAll(){if(!confirm('مسح كل البيانات والصور والرجوع للبيانات التجريبية؟'))return;C=defaults();C.rev=2;DB.set('C4',C);syncPreview();render()}
+let toastT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200)}
+
+/* keys */
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase();
+  if(e.target.matches('button')&&k===' ')return;if(k===' '||k==='pagedown'||k==='arrowright'){e.preventDefault();step(1)}else if(k==='arrowleft'||k==='pageup'){e.preventDefault();step(-1)}});
+
+(async()=>{await DB.open();const c=await DB.get('C4');if(c)C={...defaults(),...c,settings:{...defaults().settings,...c.settings}};if(C.entries.some(e=>OLD_COLORS[e.color])){fixColors();C.rev++;DB.set('C4',C)}
+  sent=await DB.get('sent4')||null;if(!sent||sent.settings.line1===undefined)C.sentRev=0;render();syncPreview(true)})();
+</script>
+</body>
+</html>

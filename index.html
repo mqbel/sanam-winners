@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شاشة إعلان الفائزين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f5d000;--gold2:#e9c84a;--cream:#e7dec4;--txt:#f6f3e8;--mut:#a9b3a3;--card:#17251b;--card2:#1e2d21;
+  --line:rgba(231,222,196,.2);--chroma:#00ff00;--font:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);color:var(--txt)}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:absolute;width:1920px;height:1080px;overflow:hidden;
+  background:radial-gradient(1300px 760px at 50% 45%,#1b3020 0%,#122016 55%,#0a130c 100%)}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+#frame{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none}
+.beam{position:absolute;top:-200px;width:520px;height:1500px;background:linear-gradient(180deg,rgba(245,208,0,.1),rgba(245,208,0,0) 70%);
+  filter:blur(18px);transform-origin:top center;opacity:0;transition:opacity .8s}
+.beam.l{left:300px;transform:rotate(-20deg)}.beam.r{right:300px;transform:rotate(20deg)}
+.counting .beam{opacity:1}
+/* Confetti sits under the chroma boxes: nothing may ever cover or tint the key colour. */
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:4}
+
+/* header: the logos in frame.svg own x 180-606; text on the right */
+.head{position:absolute;top:0;right:204px;width:640px;height:200px;display:flex;flex-direction:column;justify-content:center;z-index:5}
+/* same two lines on every step; both are edited in the panel */
+.head .t,.head .h{align-self:flex-start}
+.head .t{font-size:42px;font-weight:700;line-height:1.3;color:var(--gold);white-space:nowrap}
+.head .h{margin-top:6px;font-size:29px;font-weight:600;line-height:1.4;color:var(--cream);white-space:nowrap}
+#cue{position:absolute;top:0;left:624px;width:226px;height:200px;display:grid;place-items:center;text-align:center;font-size:28px;font-weight:700;line-height:1.4;color:var(--txt);z-index:5}
+/* Large counter over the middle of the screen. The disc is opaque and never fades: anything see-through over the key colour would key badly. */
+.ring{position:absolute;top:200px;left:620px;width:680px;height:680px;z-index:6;border-radius:50%;background:#0d1610;visibility:hidden;transform:scale(.6)}
+.counting .ring{visibility:visible;transform:none;transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#arc{stroke-dasharray:515}
+#arc.run{animation:drain 1s linear}
+@keyframes drain{from{stroke-dashoffset:0}to{stroke-dashoffset:515}}
+#cNum{position:absolute;inset:0;display:grid;place-items:center;font-size:440px;font-weight:700;color:var(--gold);line-height:1;text-shadow:0 0 60px rgba(245,208,0,.45)}
+#cNum.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes pop{from{transform:scale(1.5);opacity:.4}}
+#clock{position:absolute;top:0;left:810px;width:300px;height:200px;display:none;place-items:center;font-size:92px;font-weight:700;color:var(--gold);z-index:5}
+.clocked #clock{display:grid}
+
+/* three contestants */
+#cols{position:absolute;top:206px;left:204px;width:1512px;height:690px;display:grid;grid-template-columns:repeat(3,480px);gap:36px;z-index:5}
+.col{display:flex;flex-direction:column;gap:12px;transition:opacity .6s}
+.chroma{position:relative;overflow:hidden;flex:none;width:480px;height:412px;background:var(--chroma);outline:4px solid var(--line);transition:outline-color .5s}
+/* The flag sits on the key colour, so it stays fully opaque: a fade or shadow would mix with the green and key badly. */
+.flag{position:absolute;bottom:8px;right:8px;width:230px;height:184px;display:none}
+.flag img{width:100%;height:100%;object-fit:contain;object-position:bottom right;display:block}
+.p1 .flag,.p2 .flag,.p3 .flag{display:block}
+.fresh .flag{animation:drop .7s cubic-bezier(.2,.9,.3,1)}
+@keyframes drop{from{transform:translateY(200px)}}
+.who{flex:none;height:166px;border-radius:14px;border:2px solid var(--line);background:var(--card);overflow:hidden;display:flex;transition:border-color .5s}
+.pic{position:relative;order:2;flex:none;width:186px;height:100%;overflow:hidden;background:#cf8f4b}
+.pic .bg{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(16px) brightness(.75)}
+.pic .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+/* names on the right, small camel picture on the left */
+.names{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 18px}
+.names .c{font-size:32px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.names .o{font-size:22px;line-height:1.3;color:var(--cream);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.names small{font-size:16px;font-weight:400;color:var(--mut)}
+.meta{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;color:var(--cream)}
+.meta i{width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.4)}
+.res{position:relative;flex:1;border-radius:14px;border:2px dashed var(--line);overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:0 22px;color:var(--mut)}
+.res .pl{font-size:28px;font-weight:700}
+.res .pc{font-size:56px;font-weight:700;line-height:1}
+.res .bar{position:absolute;right:0;bottom:0;height:7px;width:0;background:rgba(0,0,0,.45)}
+.res.wait{justify-content:center;font-size:22px}
+.counting .res.wait{border-color:rgba(245,208,0,.6)}
+.rolling .res.wait{border:2px solid var(--gold);background:rgba(245,208,0,.1);color:var(--gold);font-size:38px;font-weight:700}
+.stopped .res.wait{background:rgba(245,208,0,.2);color:#fff}
+.col.p1 .chroma,.col.p1 .who{outline-color:var(--gold);border-color:var(--gold)}
+.col.p2 .chroma,.col.p2 .who{outline-color:#d5dbe1;border-color:#d5dbe1}
+.col.p3 .chroma,.col.p3 .who{outline-color:#cd8f55;border-color:#cd8f55}
+.col.p1 .res{border:0;background:linear-gradient(180deg,#ffe94a,#f0c800);color:#1d1a0a}
+.col.p2 .res{border:0;background:linear-gradient(180deg,#f4f6f8,#bcc4cc);color:#1b1f24}
+.col.p3 .res{border:0;background:linear-gradient(180deg,#e9b683,#bd8046);color:#1d1307}
+.col.fresh .res{animation:rise .7s cubic-bezier(.2,.9,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+#hint{position:fixed;bottom:10px;left:10px;font-size:12px;color:rgba(255,255,255,.5);z-index:20;transition:opacity .5s}
+body.clean #hint,body.preview #hint{opacity:0}
+body.clean{cursor:none}
+@media(prefers-reduced-motion:reduce){#cNum.pop,.col.fresh .res,.fresh .flag{animation:none}}
+</style>
+</head>
+<body class="clean">
+<div id="viewport"><div id="stage">
+  <div class="beam l"></div><div class="beam r"></div>
+  <img id="frame" src="frame.svg" alt="">
+  <div class="head"><div class="t" id="line1"></div><div class="h" id="line2"></div></div>
+  <div id="cue"></div>
+  <div id="clock" class="num"></div>
+  <div class="ring">
+    <svg viewBox="0 0 188 188">
+      <circle cx="94" cy="94" r="82" fill="rgba(10,18,12,.6)" stroke="rgba(255,255,255,.1)" stroke-width="10"/>
+      <circle id="arc" cx="94" cy="94" r="82" fill="none" stroke="#f5d000" stroke-width="10" stroke-linecap="round"/>
+    </svg>
+    <div id="cNum" class="num"></div>
+  </div>
+  <canvas id="confetti" width="1920" height="1080"></canvas>
+  <div id="cols"></div>
+</div></div>
+<!-- load the flags up front so the reveal never waits for them -->
+<div hidden><img src="flag-1.png" alt=""><img src="flag-2.png" alt=""><img src="flag-3.png" alt=""></div>
+<div id="hint">مسافة: التالي · ←: السابق · F أو نقرتين: ملء الشاشة · M: الصوت</div>
+
+<script>
+/* State arrives from control.html: {settings, contestants:[{name,owner,entry,color,camelImg,score,place} x3]}.
+   Column order is the contestants' own order, never the ranking, so positions give nothing away. */
+const PLACE={1:'الأول',2:'الثاني',3:'الثالث'};
+// names used before the camel colours; saved data may still hold them
+const OLD_COLORS={'أحمر':'حمر','أصفر':'صفر','أبيض':'وضح','أسود':'مجاهيم','أخضر':'شعل','أزرق':'شعل'};
+const COLORS={'شعل':'#d9a066','صفر':'#8a6a45','حمر':'#a0482a','شقح':'#e6d3ae','وضح':'#f6f3ea','مجاهيم':'#1c1917'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const places=n=>(String(Math.round(n*100)/100).split('.')[1]||'').length; // decimals as entered: 94 -> 94%, 94.5 -> 94.5%
+const PREVIEW=new URLSearchParams(location.search).has('preview');
+if(PREVIEW)document.body.classList.add('preview');
+
+function defaults(){return {settings:{line1:'مهرجان الملك عبدالعزيز للإبل 11',line2:'شوط سنام الرقمي لفئة فرديّة رقميّة شعل',flags:{1:'',2:'',3:''},chroma:'#00ff00',
+    waitEnabled:false,countSecs:5,autoReveal:0,sound:true,songLoop:false},
+  contestants:[['الشعلة',85,3],['الدرعية',94,1],['الناصرات',90,2]].map(([name,score,place],i)=>({name,score,place,owner:'اسم المالك',entry:String(5592+i*311),color:'شعل',camelImg:''}))}}
+let S=defaults();
+/* The same five steps are listed in control.html. */
+const STEPS=[{t:'lineup'},{t:'count',places:[3]},{t:'reveal',places:[3]},{t:'count',places:[1,2]},{t:'reveal',places:[1,2]}];
+let ready=false; // true once the panel has sent real data; before that the sample names stay hidden
+let cur=0,blank=false,waitTarget=null,timers=[];
+
+const DB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('winners-platform',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');
+    q.onsuccess=()=>{this.db=q.result;res()};q.onerror=()=>res()}catch(e){res()}})},
+  get(k){return new Promise(res=>{if(!this.db)return res(null);const t=this.db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>res(null)})},
+  set(k,v){if(this.db)try{this.db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}};
+
+const CAMEL=`<svg viewBox="190 0 388 344" preserveAspectRatio="xMidYMid slice"><rect width="800" height="344" fill="#7db4e6"/>
+<path d="M0 210Q200 165 380 200T800 185V344H0Z" fill="#d58f45"/><path d="M0 262Q260 230 520 262T800 255V344H0Z" fill="#c07a35"/>
+<g transform="translate(130 -20) scale(.66)" fill="#ecdcbd"><path d="M270 300C270 230 330 205 380 215C410 190 460 190 490 220C520 222 540 238 548 258L575 200C580 175 585 140 600 120C610 105 635 100 650 108L668 112C672 118 668 126 660 126L640 128C628 150 618 190 606 236C598 268 590 300 560 318L556 330L560 465H546L536 340L520 335L518 465H504L496 332C440 340 380 335 340 325L330 465H316L312 330L300 325L296 465H282L280 320C272 314 270 308 270 300Z"/></g></svg>`;
+
+/* ---------- rendering ---------- */
+function shown(){ // places already public at the current step
+  const s=new Set();if(!blank)for(let i=0;i<=cur;i++)if(STEPS[i].t==='reveal')STEPS[i].places.forEach(p=>s.add(p));return s}
+function buildCols(){ // chroma boxes are created once and never re-created, moved or animated
+  $('cols').innerHTML=[0,1,2].map(i=>`<div class="col" id="c${i}"><div class="chroma"><div class="flag"></div></div><div class="who"></div><div class="res wait"></div></div>`).join('')}
+function renderCols(fresh){
+  const vis=shown();
+  [0,1,2].forEach(i=>{
+    const c=S.contestants[i]||{},color=OLD_COLORS[c.color]||c.color,el=$('c'+i),open=vis.has(c.place),isNew=open&&fresh.includes(c.place);
+    el.className='col'+(open?' p'+c.place:'')+(isNew?' fresh':'');
+    el.querySelector('.who').innerHTML=blank&&!ready?'':`<div class="pic">${c.camelImg?`<img class="bg" src="${c.camelImg}" alt=""><img class="fg" src="${c.camelImg}" alt="">`:CAMEL}</div>
+      <div class="names"><div class="c">${esc(c.name||'—')}</div><div class="o"><small>المالك</small> ${esc(c.owner||'—')}</div>
+        <div class="meta">${c.entry?`<small>رقم الاشتراك</small><span class="num">${esc(c.entry)}</span>`:''}${color?`<i style="background:${COLORS[color]||'transparent'}"></i><span>${esc(color)}</span>`:''}</div></div>`;
+    el.querySelector('.flag').innerHTML=open?`<img src="${S.settings.flags?.[c.place]||`flag-${c.place}.png`}" alt="">`:'';
+    const r=el.querySelector('.res');r.className='res'+(open?'':' wait');
+    if(!open){r.textContent=blank&&!ready?'':'النتيجة';return}
+    r.innerHTML=`<span class="pl">المركز ${PLACE[c.place]}</span><span class="pc num"></span><i class="bar"></i>`;
+    const pc=r.querySelector('.pc'),bar=r.querySelector('.bar'),d=places(c.score),set=v=>{pc.textContent=v.toFixed(d)+'%';bar.style.width=Math.min(100,v)+'%'};
+    if(!isNew)return set(c.score);
+    set(0);const t0=performance.now(),dur=1600;
+    const id=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/dur);set(c.score*(1-Math.pow(1-k,3)));if(k===1)clearInterval(id)},30);timers.push(id);
+  });
+}
+function fitLine(el,max){el.style.fontSize=max+'px';const w=el.scrollWidth;if(w>640)el.style.fontSize=Math.max(18,Math.floor(max*640/w))+'px'} // long text shrinks instead of hitting the ring
+function headline(st){$('line1').textContent=S.settings.line1;$('line2').textContent=S.settings.line2;fitLine($('line1'),42);fitLine($('line2'),32);
+  $('cue').textContent=blank?'يبدأ الإعلان قريباً':''}
+function go(i,opts={}){
+  timers.forEach(clearInterval);timers=[];stopConfetti();
+  const from=blank?-1:cur;cur=Math.max(0,Math.min(STEPS.length-1,i));blank=!!opts.blank;
+  const st=STEPS[cur],s=S.settings,stage=$('stage');
+  document.documentElement.style.setProperty('--chroma',s.chroma||'#00ff00');
+  stage.className=!blank&&st.t==='count'?'counting':'';
+  headline(st);renderCols(st.t==='reveal'?st.places:[]);
+  if(!blank){
+    if(st.t==='lineup'&&waitTarget)runClock();
+    if(st.t==='count')runCount();
+    if(st.t==='reveal'){beep(523,.15);setTimeout(()=>beep(784,.4),130);startConfetti(st.places.length>1?9000:2500);
+      if(+s.autoReveal>0&&cur<STEPS.length-1)timers.push(setTimeout(next,s.autoReveal*1000))}
+  }
+  Song.step(from);report();
+}
+function runClock(){const tick=()=>{const t=Math.max(0,Math.ceil((waitTarget-Date.now())/1000));
+    $('clock').textContent=(t>=3600?Math.floor(t/3600)+':':'')+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+    if(t<=0){waitTarget=null;next()}};
+  $('stage').classList.add('clocked');timers.push(setInterval(tick,200));tick()}
+/* Timer based, not requestAnimationFrame: Chrome pauses frames when the window is covered. */
+function runCount(){const N=Math.max(1,Math.min(10,+S.settings.countSecs||5)),t0=Date.now();let last=0;
+  const tick=()=>{const n=N-Math.floor((Date.now()-t0)/1000);if(n<1){beep(1175,.35);clearInterval(id);runSuspense();return}
+    if(n===last)return;last=n;const b=$('cNum'),a=$('arc');b.textContent=n;b.classList.remove('pop');a.classList.remove('run');void b.offsetWidth;b.classList.add('pop');a.classList.add('run');beep(n===1?880:660,.12)};
+  const id=setInterval(tick,50);timers.push(id);tick()}
+/* Between the countdown and the reveal: 2s of calm, 3s of place names rolling in every open slot, 1s stopped.
+   All slots stop on the same question, so nothing hints at the ranking before the reveal. */
+const CALM=2000,ROLL=3000,STOP=1000;
+function runSuspense(){const t0=Date.now(),names=STEPS[cur].places.length>1?[1,2]:[1,2,3],slots=[...document.querySelectorAll('.res.wait')];let flip=-1,stopped=false;
+  $('stage').className='';
+  timers.push(setInterval(()=>{const t=Date.now()-t0-CALM;
+    if(t<0)return;
+    if(t<ROLL){const n=Math.floor(t/130);if(n===flip)return;flip=n;$('stage').className='rolling';
+      slots.forEach((el,i)=>el.textContent='المركز '+PLACE[names[(n+i)%names.length]]);beep(n%2?520:440,.05);return}
+    if(!stopped){stopped=true;$('stage').className='rolling stopped';beep(330,.3);
+      slots.forEach(el=>el.textContent=names.length>2?'المركز الثالث؟':'الأول أو الثاني؟')}
+    if(t>=ROLL+STOP)next()},40))}
+function next(){if(cur<STEPS.length-1)go(cur+1)}
+function prev(){if(cur>0){waitTarget=null;go(cur-1)}}
+
+/* ---------- confetti, sound, scaling ---------- */
+let conf=[],confRaf;
+function startConfetti(ms){const x=$('confetti').getContext('2d'),cols=['#f5d000','#fff27a','#e7dec4','#c9a227'],until=performance.now()+ms;
+  conf=Array.from({length:220},(_,i)=>({x:Math.random()*1920,y:-20-Math.random()*900,w:8+Math.random()*10,h:4+Math.random()*8,vy:3+Math.random()*4,vx:Math.random()*3-1.5,r:Math.random()*6,vr:Math.random()*.3-.15,c:cols[i%4]}));
+  const f=now=>{x.clearRect(0,0,1920,1080);conf.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.r+=p.vr;if(p.y>1100&&now<until){p.y=-20;p.x=Math.random()*1920}
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    conf=conf.filter(p=>p.y<1120);if(conf.length)confRaf=requestAnimationFrame(f)};confRaf=requestAnimationFrame(f)}
+function stopConfetti(){cancelAnimationFrame(confRaf);conf=[];$('confetti').getContext('2d').clearRect(0,0,1920,1080)}
+let AC;function beep(freq,dur){if(PREVIEW||!S.settings.sound)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+  o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(AC.destination);o.start();o.stop(t+dur+.05)}catch(e){}}
+/* The song starts with the first countdown and plays to its end, whatever step the show is on, unless the panel stops it.
+   With repeat on (settings.songLoop) two players cross-fade so there is no gap. */
+const Song={on:false,stopped:false,ok:true,p:[],i:0,XF:1.5,
+  init(){if(PREVIEW)return;
+    this.p=[0,1].map(n=>{const a=new Audio('song.m4a');a.preload='auto';a.addEventListener('timeupdate',()=>this.tick(n));a.addEventListener('ended',()=>{if(this.on&&n===this.i)S.settings.songLoop?this.swap():this.finish()});return a});
+    try{AC=AC||new AudioContext();this.ok=AC.state==='running';AC.onstatechange=()=>{this.ok=AC.state==='running';hello()}}catch(e){}
+    // media keys must not pause the broadcast
+    try{['play','pause','stop'].forEach(k=>navigator.mediaSession.setActionHandler(k,()=>{}))}catch(e){}},
+  async play(n,at){const a=this.p[n];if(at!==undefined)a.currentTime=at;a.muted=!S.settings.sound;
+    try{await a.play();this.ok=true}catch(e){if(e.name==='NotAllowedError')this.ok=false}},
+  start(){if(PREVIEW||this.on)return;this.on=true;this.stopped=false;clearInterval(this.f);this.p.forEach(a=>a.volume=1);this.play(this.i,0)},
+  stop(){this.stopped=true;this.on=false;const v=this.p.map(a=>a.volume),t0=Date.now();clearInterval(this.f);
+    this.f=setInterval(()=>{const k=Math.max(0,1-(Date.now()-t0)/1500);this.p.forEach((a,n)=>{a.volume=v[n]*k;if(!k)a.pause()});if(!k)clearInterval(this.f)},50)},
+  finish(){this.on=false;this.stopped=true;report()}, // played to the end: stays silent until a new first countdown or the panel button
+  tick(n){const a=this.p[n];if(S.settings.songLoop&&this.on&&n===this.i&&a.duration&&a.duration-a.currentTime<this.XF)this.swap()},
+  swap(){const o=this.p[this.i];this.i=1-this.i;const a=this.p[this.i],t0=Date.now();clearInterval(this.f);a.volume=0;this.play(this.i,0);
+    this.f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/1000/this.XF);a.volume=Math.sin(k*Math.PI/2);o.volume=Math.cos(k*Math.PI/2);if(k===1){clearInterval(this.f);o.pause()}},50)},
+  mute(){this.p.forEach(a=>a.muted=!S.settings.sound)},
+  // runs every second and on any click or key: brings the song back if anything paused it
+  keep(){if(this.on&&this.p[this.i].paused)this.play(this.i)},
+  step(from){if(blank||PREVIEW)return;if(cur===1&&from!==1)this.stopped=false;if(cur>=1&&!this.stopped)this.start()}};
+['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{if(PREVIEW)return;try{AC&&AC.resume()}catch(e){}Song.keep()},true));
+function fit(){$('stage').style.transform=`scale(${Math.min(innerWidth/1920,innerHeight/1080)})`}
+addEventListener('resize',fit);
+
+/* ---------- link with control.html ---------- */
+let ctl=null,booted=false;
+function post(m){const w=ctl||window.opener||(window.parent!==window?window.parent:null);try{w&&w.postMessage({...m,preview:PREVIEW},'*')}catch(e){}}
+function report(){if(booted)post({type:'status',cur,blank,song:Song.on,audio:Song.ok})}
+addEventListener('message',e=>{const m=e.data;if(!m||!m.type||m.preview!==undefined)return;ctl=e.source;
+  if('waitTarget' in m)waitTarget=m.waitTarget;
+  if(m.type==='state'){ready=true;S={settings:{...defaults().settings,...m.S.settings},contestants:m.S.contestants};Song.mute();if(!PREVIEW)DB.set('state4',S);go(m.cur||0,{blank:m.started===false})}
+  else if(m.type==='go')go(m.i);
+  else if(m.type==='sound'){S.settings.sound=m.on;Song.mute()}
+  else if(m.type==='songLoop')S.settings.songLoop=m.on;
+  else if(m.type==='song'){m.on?Song.start():Song.stop();report()}});
+/* The first hello asks the panel for the live step; reporting our own step before that would reset the show after a reload. */
+function hello(){Song.keep();post({type:'hello',cur,blank,song:Song.on,audio:Song.ok,boot:!booted});booted=true}
+setInterval(hello,1000);
+
+/* ---------- keys ---------- */
+const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+if(!PREVIEW){
+  addEventListener('dblclick',full);
+  addEventListener('keydown',e=>{const c=e.code;
+    if(['Space','ArrowRight','PageDown','Enter'].includes(c)){e.preventDefault();blank?go(0):next()}
+    else if(['ArrowLeft','PageUp'].includes(c)){e.preventDefault();prev()}
+    else if(c==='KeyF')full();else if(c==='KeyM'){S.settings.sound=!S.settings.sound;Song.mute()}});
+  let t;addEventListener('mousemove',()=>{document.body.classList.remove('clean');clearTimeout(t);t=setTimeout(()=>document.body.classList.add('clean'),2500)});
+}
+document.fonts.ready.then(()=>{fitLine($('line1'),42);fitLine($('line2'),32)});
+(async()=>{fit();buildCols();Song.init();const opened=!!window.opener||PREVIEW;
+  if(!opened){await DB.open();const s=await DB.get('state4');if(s)S={...s,settings:{...defaults().settings,...s.settings}}}else if(!PREVIEW)await DB.open();
+  if(!ctl)go(0,{blank:opened});hello()})();
+</script>
+</body>
+</html>
