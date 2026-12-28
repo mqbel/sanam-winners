@@ -73,7 +73,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);co
 .grid{position:absolute;left:204px;top:212px;width:1512px;height:668px;display:grid;grid-template-columns:513px 513px 446px;gap:20px}
 /* owner and camel boxes are the same size; the 46px drop lines them and the left column up under the owner caption */
 .cam,.info{margin-top:46px}
-.own{display:flex;flex-direction:column;gap:10px;min-width:0}
+.own{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0}
 .own .cap{height:36px;display:flex;align-items:center;gap:10px;font-size:25px;font-weight:600;color:var(--sand)}
 .own .cap svg{width:28px;height:28px}
 .pcard{flex:1;min-height:0;border:2px solid rgba(217,183,104,.6);border-radius:20px;overflow:hidden;background:#0c1d15;display:flex;flex-direction:column}
@@ -81,16 +81,17 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);co
 .ph .bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(20px) brightness(.6)}
 .ph .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .ph svg{position:absolute;inset:0;width:100%;height:100%}
-.own .nm{flex:none;height:124px;border-top:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 14px}
+.own .nm{flex:none;height:124px;border-top:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;text-align:center;padding:0 14px 14px}
+/* the padding keeps the dots of a final ya inside the clipped box */
 .own .nm small{font-size:18px;color:var(--sand)}
-.own .nm b{font-size:27px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.own .nm b{font-size:27px;line-height:1.3;padding-bottom:9px;margin-bottom:-9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cam{border:1px solid rgba(217,183,104,.5);border-radius:26px;padding:8px}
 .cam .ph{height:100%;border-radius:18px}
 .info{display:flex;flex-direction:column;gap:12px;min-width:0}
 .name{flex:none;height:108px;border:4px solid var(--pcd);border-radius:16px;background:#0a1d14;display:flex;align-items:center;justify-content:center;padding:0 18px;font-weight:700;white-space:nowrap;overflow:hidden}
 .rw{flex:1;min-height:0;max-height:92px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:#13241c;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;font-size:23px}
 .rw span:first-child{flex:none;color:var(--mut)}
-.rw b{min-width:0;flex:1;text-align:left;font-size:27px;white-space:nowrap;overflow:hidden}
+.rw b{line-height:1.9;min-width:0;flex:1;text-align:left;font-size:27px;white-space:nowrap;overflow:hidden}
 .rw .cat{color:var(--sand)}
 .rw .chip{flex:none;border-radius:9px;padding:3px 18px;border:1px solid rgba(255,255,255,.25)}
 .score{flex:none;height:186px;margin-top:auto;border-radius:18px;background:linear-gradient(110deg,var(--pcd),var(--pc) 55%,var(--pcd));box-shadow:0 0 40px -8px var(--pcd);color:#14120a;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -107,7 +108,8 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);co
 .name,.rw,.score,.ph{position:relative;overflow:hidden}
 .name .d,.tag .d{display:inline-block}
 .ph .d{position:absolute;inset:0}
-.flag{position:absolute;z-index:1;right:12px;bottom:10px;width:216px;height:168px;object-fit:contain;transform-origin:92% 100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+/* the flag straddles the photo and the name strip; the name sits low in the strip to stay clear of it */
+.flag{position:absolute;z-index:1;right:2px;bottom:56px;width:216px;height:168px;object-fit:contain;transform-origin:92% 100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
 .fresh .d{animation:data .65s calc(var(--d) - var(--e)) cubic-bezier(.2,.9,.25,1) both}
 .fresh .ph .d{animation:iris 1s calc(var(--d) - var(--e)) cubic-bezier(.3,.8,.2,1) both}
 .fresh .flag{animation:raise .7s calc(var(--d) - var(--e)) cubic-bezier(.2,1.1,.3,1) both}
@@ -118,7 +120,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);co
 .fresh .score{animation:land .7s calc(var(--end) - var(--e)) ease-out}
 @keyframes data{from{opacity:0;transform:translateY(26px) scale(1.25);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes iris{from{clip-path:circle(0% at 50% 50%);transform:scale(1.3);filter:brightness(2.4)}to{clip-path:circle(75% at 50% 50%);transform:none;filter:brightness(1)}}
-@keyframes raise{from{opacity:0;transform:translateY(105%) rotate(14deg)}to{opacity:1;transform:none}}
+@keyframes raise{from{opacity:0;transform:scale(.2) rotate(35deg)}50%{opacity:1}to{opacity:1;transform:none}}
 @keyframes slam{from{opacity:0;transform:scale(2.4);filter:blur(16px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes breathe{0%,100%{opacity:0}50%{opacity:1}}
 @keyframes sweep{from{transform:translateX(-190%) skewX(-18deg)}to{transform:translateX(250%) skewX(-18deg)}}
@@ -196,7 +198,7 @@ const USER=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 /* ---------- rendering ---------- */
 /* Reveal timeline in ms from the moment the layout appears: 600 to come in, 2000 of empty layout, then the data. */
 const T0=2600,AT={net:T0,entry:T0,cat:T0+250,color:T0+500,camel:T0+900,name:T0+1700,owner:T0+2500,flag:T0+3000,score:T0+3400},CLIMB=1600,DONE=AT.score+CLIMB;
-const photo=(src,alt,d,extra='')=>`<div class="ph s" style="--d:${d}ms"><div class="d">${src?`<img class="bg" src="${esc(src)}" alt=""><img class="fg" src="${esc(src)}" alt="">`:alt}</div>${extra}</div>`;
+const photo=(src,alt,d)=>`<div class="ph s" style="--d:${d}ms"><div class="d">${src?`<img class="bg" src="${esc(src)}" alt=""><img class="fg" src="${esc(src)}" alt="">`:alt}</div></div>`;
 const score=v=>(+v||0).toFixed(2);
 function fit(el,max,min=16){ // long text shrinks instead of being cut
   el.style.fontSize=max+'px';const w=el.clientWidth-parseFloat(getComputedStyle(el).paddingLeft)*2,r=document.createRange();r.selectNodeContents(el);
@@ -211,15 +213,16 @@ function paint(){const s=S.settings;
       w.owner&&[s.lOwner,`<b class="fitv d">${esc(w.owner)}</b>`,AT.owner],chip&&[s.lColor,chip,AT.color]].filter(Boolean);
     $('w'+p).innerHTML=`<div class="hd"><div class="a">${esc(s.winLine1||s.line1)}</div><div class="b">${esc(s.winLine2||s.line2)}</div></div>
       <div class="tags">${w.net?`<div class="tag net"><small>${esc(s.netCap)}</small><b>${esc(s.netWord)} <span class="d" style="--d:${AT.net}ms">${esc(w.net)}</span></b></div>`:''}${s.rankCap||s['p'+p]?`<div class="tag rk"><small>${esc(s.rankCap)}</small><b>${esc(s['p'+p])}</b></div>`:''}</div>
-      <div class="grid"><div class="own"><div class="cap">${s.ownTitle?USER:''}<span>${esc(s.ownTitle)}</span></div><div class="pcard">${photo(w.ownerImg,PERSON,AT.owner,`<img class="flag" style="--d:${AT.flag}ms" src="flag-${p}.png" alt="">`)}<div class="nm"><small>${esc(s.ownCap)}</small><b class="d" style="--d:${AT.owner}ms">${esc(w.owner||'—')}</b></div></div></div>
+      <div class="grid"><div class="own"><div class="cap">${s.ownTitle?USER:''}<span>${esc(s.ownTitle)}</span></div><div class="pcard">${photo(w.ownerImg,PERSON,AT.owner)}<div class="nm"><small>${esc(s.ownCap)}</small><b class="d" style="--d:${AT.owner}ms">${esc(w.owner||'—')}</b></div></div><img class="flag" style="--d:${AT.flag}ms" src="flag-${p}.png" alt=""></div>
         <div class="cam">${photo(w.camelImg,CAMEL,AT.camel)}</div>
         <div class="info"><div class="name s" style="--d:${AT.name}ms"><span class="d">${esc(w.name||'—')}</span></div>${rows.map(([k,v,d])=>`<div class="rw s" style="--d:${d}ms"><span>${esc(k)}</span>${v}</div>`).join('')}
           <div class="score s" style="--d:${AT.score}ms;--end:${DONE}ms"><small>${esc(s.scoreCap)}</small><div class="v num"><b class="d">${score(w.score)}</b>${s.outOf?`<i dir="ltr">${esc(s.outOf)} /</i>`:''}</div></div></div></div>`;$('w'+p).classList.remove('fresh')});
   fitAll();resume()}
 const width=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width/($('stage').getBoundingClientRect().width/1920||1)};
 function cap(el,max,room){el.style.fontSize=max+'px';const w=width(el);if(w>room)el.style.fontSize=Math.max(10,Math.floor(max*room/w))+'px'} // for boxes that grow with their text
+function ownerName(el){el.style.whiteSpace='nowrap';el.style.fontSize='27px';const size=Math.floor(27*480/Math.max(480,width(el)));el.style.whiteSpace='';el.style.fontSize=(size<20?22:size)+'px'} // one line if it stays readable, else two smaller ones below the flag
 function fitAll(){fit($('wT'),84);fit($('wS'),44);cap($('badge'),25,980);cap($('wP').lastChild,32,1370);cap($('foot'),24,980);cap($('hash'),34,230);
-  [1,2,3].forEach(p=>{const q=x=>$('w'+p).querySelector(x);fit(q('.hd .a'),34);fit(q('.hd .b'),24);fit(q('.name'),42);cap(q('.cap span'),25,460);cap(q('.nm small'),18,470);cap(q('.score small'),25,410);
+  [1,2,3].forEach(p=>{const q=x=>$('w'+p).querySelector(x);fit(q('.hd .a'),34);fit(q('.hd .b'),24);fit(q('.name'),42);cap(q('.cap span'),25,460);cap(q('.nm small'),18,470);ownerName(q('.nm b'));cap(q('.score small'),25,410);
     const t=q('.tags');t.style.setProperty('--k',1);const w=t.offsetWidth;if(w>380)t.style.setProperty('--k',Math.max(.4,(380-28)/(w-14)));
     $('w'+p).querySelectorAll('.rw>span').forEach(e=>cap(e,23,200));$('w'+p).querySelectorAll('.fitv').forEach(e=>fit(e,27))})}
 
