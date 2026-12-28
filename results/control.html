@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>لوحة تحكم النتائج</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,7 +20,7 @@ button,input,select{font:inherit;color:inherit}
 .conn span{white-space:nowrap}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield}
-@media(max-width:980px){.ent{grid-template-columns:1fr}.elist{max-height:260px}.g4{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}}
+@media(max-width:980px){.g4{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}}
 .top .sp{flex:1}
 .conn{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
 .conn i{width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 8px var(--bad)}
@@ -68,40 +69,11 @@ h3{font-size:15px;color:var(--gold2);margin:4px 0 12px}
 .pl b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pvm{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pvm .btn.on{border-color:var(--gold3);color:var(--gold2);font-weight:700;background:var(--p3)}
-/* entries */
-.ent{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px}
-.elist{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto;padding-inline-end:4px}
-.ei{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--p2);border:1px solid transparent;cursor:pointer}
-.ei:hover{border-color:var(--line2)}
-.ei.on{border-color:var(--gold3);background:var(--p3)}
-.ei .av{width:38px;height:38px;border-radius:8px;background:#0f1b13;overflow:hidden;flex:none}
-.ei .av img{width:100%;height:100%;object-fit:cover}
-.ei .nm{flex:1;min-width:0}
-.ei .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ei .nm small{color:var(--mut)}
-.ei .sc{color:var(--gold2);font-weight:700}
 .miss{color:var(--warn)!important}
-.finalbox{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 16px;border-radius:12px;background:linear-gradient(180deg,#f2dc7a,#d8b84c);color:#1d1a0a}
-#score{width:130px;background:rgba(255,255,255,.45);border:1px solid rgba(0,0,0,.25);border-radius:8px;padding:4px 10px;text-align:center;direction:ltr;font-weight:700}
-#score.over{background:#ffd0d0;outline:2px solid var(--bad)}
-/* ranking */
-table.rk{width:100%;border-collapse:separate;border-spacing:0 6px}
-table.rk td{background:var(--p2);padding:10px 12px}
-table.rk td:first-child{border-radius:0 10px 10px 0}
-table.rk td:last-child{border-radius:10px 0 0 10px}
-table.rk th{color:var(--mut);font-weight:500;text-align:right;padding:0 12px;font-size:12.5px}
-table.rk tr.in td{background:var(--p3)}
 .place{display:inline-flex;align-items:center;justify-content:center;min-width:88px;padding:4px 10px;border-radius:8px;font-weight:700;font-size:13px}
 .pl1{background:linear-gradient(180deg,#fff27a,#f5c800);color:#1d1a0a}
 .pl2{background:linear-gradient(180deg,#f4f6f8,#b9c0c8);color:#1b1f24}
 .pl3{background:linear-gradient(180deg,#e7b07a,#b97a3f);color:#1d1307}
-.plx{background:rgba(233,200,74,.15);color:var(--gold2)}
-.plout{background:rgba(255,255,255,.05);color:var(--mut);font-weight:500}
-.tie{display:inline-block;margin-inline-start:6px;background:rgba(240,160,32,.18);color:var(--warn);border-radius:6px;padding:0 6px;font-size:12px}
-.mode{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.pillm{padding:4px 10px;border-radius:20px;font-size:12.5px;background:rgba(255,255,255,.06)}
-.pillm.auto{background:rgba(60,194,106,.15);color:#8fe0a8}
-.pillm.man{background:rgba(240,160,32,.15);color:var(--warn)}
 /* live */
 .live{position:sticky;top:76px;display:flex;flex-direction:column;gap:12px}
 .pv{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000}
@@ -124,6 +96,9 @@ table.rk tr.in td{background:var(--p3)}
 kbd{background:#223226;border:1px solid var(--line2);border-radius:4px;padding:0 6px;font-family:inherit;font-size:12px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--p3);border:1px solid var(--gold3);border-radius:10px;padding:10px 18px;transition:transform .3s;z-index:50}
 .toast.on{transform:translateX(-50%)}
+dialog{margin:auto;width:min(460px,90vw);background:var(--p2);color:var(--txt);border:1px solid var(--gold3);border-radius:14px;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog p{white-space:pre-line;margin-bottom:16px;max-height:50vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -161,13 +136,18 @@ kbd{background:#223226;border:1px solid var(--line2);border-radius:4px;padding:0
   </aside>
 </div>
 <div class="toast" id="toast"></div>
+<dialog id="dlg"><p id="dlgT"></p><div class="row"><button class="btn pri" id="dlgY">نعم</button><button class="btn" id="dlgN">لا</button></div></dialog>
 
 <script src="races.js"></script>
 <script>
 const PLACE={1:'الأول',2:'الثاني',3:'الثالث'};
 const ORDER=[3,1,2]; // order of announcement
 const COLORS=['شعل','صفر','حمر','شقح','وضح','مجاهيم'];
+const LIST=typeof RACES==='undefined'?[]:RACES; // from races.js
 const $=id=>document.getElementById(id);
+/* Asked inside the page: the browser's own confirm() also freezes the audience window, countdown included. */
+function ask(text,only){$('dlgT').textContent=text;$('dlgY').textContent=only?'تمام':'نعم';$('dlgN').hidden=!!only;$('dlg').showModal();
+  return new Promise(res=>{const end=v=>{$('dlg').onclose=null;if($('dlg').open)$('dlg').close();res(v)};$('dlgY').onclick=()=>end(true);$('dlgN').onclick=()=>end(false);$('dlg').onclose=()=>end(false)})}
 const f2=n=>(+n||0).toFixed(2);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hasScore=w=>w.score!==''&&w.score!=null;
@@ -184,7 +164,7 @@ let C=defaults(),sent=null,tab='winners',sel=3;
 const DB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('results-control',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');
   q.onsuccess=()=>{this.db=q.result;res()};q.onerror=()=>res()}catch(e){res()}})},
   get(k){return new Promise(res=>{if(!this.db)return res(null);const t=this.db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>res(null)})},
-  set(k,v){if(!this.db)return;try{this.db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}};
+  set(k,v){if(!this.db)return;try{const t=this.db.transaction('kv','readwrite');t.onabort=()=>toast('المتصفح ما قدر يحفظ البيانات — صدّرها احتياط');t.objectStore('kv').put(v,k)}catch(e){toast('المتصفح ما قدر يحفظ البيانات — صدّرها احتياط')}}};
 let saveT;
 function touch(rer){C.rev++;clearTimeout(saveT);saveT=setTimeout(()=>{DB.set('C',C);syncPv()},300);renderApprove();if(rer)render()}
 const buildS=()=>structuredClone({settings:C.settings,winners:C.winners});
@@ -201,15 +181,21 @@ const stepText=(s,i)=>s.t==='wait'?'شاشة الانتظار':s.t==='count'?'ا
 const stepWho=(s,src)=>{if(s.t!=='win')return '';const w=src.winners[s.p];return `${w.name||'—'} ${f2(w.score)}`};
 
 /* ---------- link with the screens ---------- */
-let aud=null,audSeen=0,live=0,pvCur=0,pvMode=null,seq=1,adopted=false,busyUntil=0; // busyUntil: when the reveal on screen is complete // pvMode: null follows the live step, else a fixed step index
+/* Both windows must come from the same site. Pages opened as local files have no origin to compare. */
+const LOCAL=location.protocol==='file:',TARGET=LOCAL?'*':location.origin,trusted=e=>LOCAL||e.origin===location.origin;
+let aud=null,audSeen=0;     // the audience window, and when it last reported
+let live=0,busyUntil=0;      // the step on air, and when its reveal is complete
+let pvCur=0,pvMode=null;     // the preview's step; pvMode null follows the show, a number pins the preview to that step
+let seq=1,adopted=false;     // seq numbers our commands so late reports are ignored; adopted: we know the step on air
 const audOn=()=>!!aud&&!aud.closed&&Date.now()-audSeen<4500;
 const pv=$('pv');
-const toAud=m=>{try{if(aud&&!aud.closed)aud.postMessage({...m,app:'results',seq},'*')}catch(e){}};
-const toPv=m=>{try{pv.contentWindow.postMessage({...m,app:'results',seq},'*')}catch(e){}};
-function openAudience(){if(!sent)approve(true);
+const toAud=m=>{try{if(aud&&!aud.closed)aud.postMessage({...m,app:'results',seq},TARGET)}catch(e){}};
+const toPv=m=>{try{pv.contentWindow.postMessage({...m,app:'results',seq},TARGET)}catch(e){}};
+function openAudience(){if(audOn()){aud.focus();return toast('شاشة الجمهور مفتوحة من قبل')} // opening it again would reload it on air
+  if(!sent)approve(true);
   const w=window.open('index.html','sanam-results','popup=yes,width=1280,height=720');
   if(w){aud=w;toast('اسحب النافذة لشاشة العرض ثم انقر عليها نقرتين لملء الشاشة')}else toast('المتصفح منع فتح النافذة — اسمح بالنوافذ المنبثقة')}
-addEventListener('message',e=>{const m=e.data;if(!m||m.app!=='results'||m.preview===undefined)return;
+addEventListener('message',e=>{const m=e.data;if(!trusted(e)||!m||m.app!=='results'||m.preview===undefined)return;
   if(m.preview){if(e.source!==pv.contentWindow)return;pvCur=m.cur;if(m.type==='hello'&&m.boot)return syncPv(true);
     if(m.seq===seq&&!audOn()&&pvMode===null){busyUntil=Date.now()+m.left;if(m.type==='status'&&pvCur!==live){live=pvCur;renderLive()}}return}
   aud=e.source;audSeen=Date.now();renderConn();
@@ -221,18 +207,22 @@ addEventListener('message',e=>{const m=e.data;if(!m||m.app!=='results'||m.previe
 setInterval(renderConn,1000);
 let pvT;function syncPv(now){clearTimeout(pvT);pvT=setTimeout(()=>toPv({type:'state',S:buildS(),cur:pvMode??live}),now?0:300)}
 function setPv(i){pvMode=i;syncPv(true);renderPvm()}
-function guard(){if(!sent){if(!confirm('ما اعتمدت البيانات للحين. أعتمدها وأرسلها لشاشة الجمهور الحين؟'))return false;approve(true)}
-  else if(C.rev!==C.sentRev&&!confirm('فيه تعديلات ما اعتمدتها — الجمهور بيشوف النسخة المعتمدة القديمة. تكمل؟'))return false;return true}
-function show(i){if(!guard())return;adopted=true;seq++;live=i;pvMode=null;toAud({type:'go',i});toPv({type:'go',i});renderLive();renderPvm()}
+async function guard(){if(!sent){if(!await ask('ما اعتمدت البيانات للحين. أعتمدها وأرسلها لشاشة الجمهور الحين؟'))return false;approve(true)}
+  else if(C.rev!==C.sentRev&&!await ask('فيه تعديلات ما اعتمدتها — الجمهور بيشوف النسخة المعتمدة القديمة. تكمل؟'))return false;return true}
+async function show(i){const from=live;if(!await guard()||live!==from)return; // the show moved on while we were asking
+  adopted=true;seq++;live=i;pvMode=null;toAud({type:'go',i});toPv({type:'go',i});renderLive();renderPvm()}
 let last=0;
 function step(d){if(d>0){if(STEPS[live].t==='count')return toast('العداد شغال، وينتقل لحاله');if(Date.now()<busyUntil)return toast('الكشف شغال، انتظر لين تطلع النتيجة');if(Date.now()-last<600)return;last=Date.now()}
   const i=live+d;if(i>=0&&i<STEPS.length)show(i)}
-function goTo(i){if(i!==live&&confirm(`تنتقل على شاشة الجمهور إلى «${stepText(STEPS[i],i)}»؟`))show(i)}
-function restart(){if(live&&confirm('ترجع شاشة الجمهور لشاشة الانتظار؟'))show(0)}
-function setSound(on){C.settings.sound=on;DB.set('C',C);if(sent){sent.settings.sound=on;DB.set('sent',sent);toAud({type:'state',S:sent,cur:live})}}
-function approve(silent){const p=problems();
-  if(!silent&&p.length&&!confirm('تنبيه:\n• '+p.join('\n• ')+'\n\nتعتمد كذا؟'))return;
-  sent=buildS();C.sentRev=C.rev;DB.set('C',C);DB.set('sent',sent);toAud({type:'state',S:sent,cur:live});renderApprove();renderLive();toast('تم الاعتماد والإرسال لشاشة الجمهور')}
+async function goTo(i){if(i!==live&&await ask(`تنتقل على شاشة الجمهور إلى «${stepText(STEPS[i],i)}»؟`))show(i)}
+async function restart(){if(live&&await ask('ترجع شاشة الجمهور لشاشة الانتظار؟'))show(0)}
+function setSound(on){C.settings.sound=on;if(on)toast('انقر مرة وحدة على شاشة الجمهور عشان يسمح المتصفح بالصوت');DB.set('C',C);if(sent){sent.settings.sound=on;DB.set('sent',sent);toAud({type:'state',S:sent,cur:live})}}
+/* Three new entries mean another race: the screen goes back to waiting, or its winner would show at once on the page still on air. */
+const otherRace=()=>!!sent&&[1,2,3].every(n=>['entry','name'].some(k=>sent.winners[n][k]!==C.winners[n][k])&&sent.winners[n].entry!==C.winners[n].entry);
+async function approve(silent){const p=problems();
+  if(!silent&&p.length&&!await ask('تنبيه:\n• '+p.join('\n• ')+'\n\nتعتمد كذا؟'))return;
+  const back=live>0&&otherRace();if(back){live=0;seq++;adopted=true;busyUntil=0;pvMode=null}
+  sent=buildS();C.sentRev=C.rev;DB.set('C',C);DB.set('sent',sent);toAud({type:'state',S:sent,cur:live});syncPv(true);renderApprove();renderLive();renderPvm();toast(back?'شوط جديد: تم الاعتماد ورجعت الشاشة للانتظار':'تم الاعتماد والإرسال لشاشة الجمهور')}
 
 /* ---------- render ---------- */
 function render(){renderTabs();renderPane();renderApprove();renderLive();renderPvm()}
@@ -254,7 +244,7 @@ const get=path=>path.split('.').reduce((o,k)=>o?.[k],C);
 function set(path,v,rer){const ks=path.split('.');let o=C;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks.at(-1)]=v;touch(rer);if(!rer&&tab==='winners')renderPl()}
 function inp(label,path,type='text',extra=''){return `<div class="fld"><label>${label}</label><input type="${type}" value="${esc(get(path))}" ${extra}
   oninput="set('${path}',this.type==='number'?(this.value===''?'':+this.value):this.value)"></div>`}
-function imgF(label,path){const v=get(path);return `<div class="fld"><label>${label}</label><div class="imgf"><div class="th">${v?`<img src="${v}">`:'لا يوجد'}</div>
+function imgF(label,path){const v=get(path);return `<div class="fld"><label>${label}</label><div class="imgf"><div class="th">${v?`<img src="${esc(v)}">`:'لا يوجد'}</div>
   <input type="file" accept="image/*" onchange="loadImg(this.files[0],'${path}')">${v?`<button class="btn sm bad" onclick="set('${path}','',true)">حذف</button>`:''}</div></div>`}
 function loadImg(file,path,max=1600){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
   const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
@@ -282,29 +272,29 @@ function renderPane(){const P=$('pane');
         <div class="g4">${f('خانة رقم الاشتراك','lEntry')}${f('خانة الفئة','lCat')}${f('خانة المالك','lOwner')}${f('خانة لون الشوط','lColor')}</div>
         <div class="g2">${f('فوق النتيجة','scoreCap')}${f('الرقم بعد النتيجة','outOf')}</div></section>
       <button class="btn" onclick="resetText()">رجوع للنصوص الأصلية</button>`}
-  else{const s='settings.';P.innerHTML=`<h3>أشواط جاهزة</h3><div class="row" style="margin-bottom:16px">${RACES.map((r,i)=>`<button class="btn" onclick="loadRace(${i})">${esc(r.title)}</button>`).join('')}</div>
+  else{const s='settings.';P.innerHTML=`<h3>أشواط جاهزة</h3><div class="row" style="margin-bottom:16px">${LIST.map((r,i)=>`<button class="btn" onclick="loadRace(${i})">${esc(r.title)}</button>`).join('')}</div>
       <h3>الشوط</h3>
       <div class="g2">${inp('الفئة',s+'category')}${inp('ثواني العداد',s+'countSecs','number','min="1" max="10"')}</div>
       <div class="g2"><div class="fld"><label>لون الشوط</label><select onchange="set('settings.color',this.value)">${COLORS.map(c=>`<option ${c===C.settings.color?'selected':''}>${c}</option>`).join('')}</select></div>${inp('كلمة ثانية بدل اسم اللون (اختياري)',s+'colorText')}</div>
       <h3>البيانات</h3><button class="btn bad" onclick="resetAll()">مسح كل شي والرجوع للبيانات التجريبية</button>`}}
 const TEXT=['line1','line2','cue','badge','foot','hash','winLine1','winLine2','rankCap','p1','p2','p3','netCap','netWord','ownTitle','ownCap','lEntry','lCat','lOwner','lColor','scoreCap','outOf'];
-function resetText(){if(!confirm('ترجع كل النصوص للأصل؟ بيانات الفائزين ما تتغير.'))return;const d=defaults().settings;TEXT.forEach(k=>C.settings[k]=d[k]);touch(true)}
+async function resetText(){if(!await ask('ترجع كل النصوص للأصل؟ بيانات الفائزين ما تتغير.'))return;const d=defaults().settings;TEXT.forEach(k=>C.settings[k]=d[k]);touch(true)}
 document.addEventListener('focusin',e=>{const s=e.target.closest('[data-pv]');if(s&&pvMode!==+s.dataset.pv)setPv(+s.dataset.pv)}); // the preview shows the screen whose text is being edited
 function swap(n){const w=C.winners;[w[sel],w[n]]=[w[n],w[sel]];sel=n;touch(true)}
 
 function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({kind:'results',...C})],{type:'application/json'}));
   a.download=`بيانات-النتائج-${new Date().toISOString().slice(0,10)}.json`;a.click()}
-/* What the data leaves out stays as it is; photos stay only for the same entry number. */
-function load(d){const b=defaults();C={...C,winners:Object.fromEntries([1,2,3].map(n=>[n,{...(C.winners[n].entry===d.winners[n].entry?C.winners[n]:{...b.winners[n],net:''}),...d.winners[n]}])),settings:{...C.settings,...d.settings}}}
-function loadRace(i){const r=RACES[i];if(!r||!confirm(`تعبّي بيانات «${r.title}» بدل البيانات الحالية؟`))return;load(r);touch(true);toast('تعبّت البيانات — راجع واعتمد')}
+/* Settings the data leaves out stay as they are, except wording tied to the previous race. A winner keeps its photos only if the entry number is the same. */
+function load(d){const blank={name:'',entry:'',score:'',net:'',owner:'',camelImg:'',ownerImg:''};C={...C,winners:Object.fromEntries([1,2,3].map(n=>[n,{...(C.winners[n].entry===d.winners[n].entry?C.winners[n]:blank),...d.winners[n]}])),settings:{...C.settings,colorText:'',winLine2:'',...d.settings}}}
+async function loadRace(i){const r=LIST[i];if(!r||!await ask(`تعبّي بيانات «${r.title}» بدل البيانات الحالية؟`))return;load(r);touch(true);toast('تعبّت البيانات — راجع واعتمد')}
 function importData(f){if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(d.kind!=='results'||![1,2,3].every(n=>d.winners?.[n]))throw 0;
-load(d);touch(true);toast('تم الاستيراد — راجع واعتمد')}
-  catch(e){alert('الملف غير صالح: لازم يكون تصدير من لوحة النتائج هذي')}})}
-function resetAll(){if(!confirm('مسح كل البيانات والصور والرجوع للبيانات التجريبية؟'))return;const r=C.rev,q=C.sentRev;C=defaults();C.rev=r;C.sentRev=q;touch(true)}
+  load(d);touch(true);toast('تم الاستيراد — راجع واعتمد')}
+  catch(e){ask('الملف غير صالح: لازم يكون تصدير من لوحة النتائج هذي',true)}})}
+async function resetAll(){if(!await ask('مسح كل البيانات والصور والرجوع للبيانات التجريبية؟'))return;const r=C.rev,q=C.sentRev;C=defaults();C.rev=r;C.sentRev=q;touch(true)}
 let toastT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200)}
-addEventListener('keydown',e=>{if(e.repeat||e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase();if(e.target.matches('button')&&k===' ')return;
+addEventListener('keydown',e=>{if(e.repeat||$('dlg').open||e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase();if(e.target.matches('button')&&k===' ')return;
   if(k===' '||k==='pagedown'||k==='arrowright'){e.preventDefault();step(1)}else if(k==='arrowleft'||k==='pageup'){e.preventDefault();step(-1)}});
-(async()=>{await DB.open();const c=await DB.get('C');if(c)C={...defaults(),...c,settings:{...defaults().settings,...c.settings}};else if(RACES[0]){load(RACES[0]);C.rev++}sent=await DB.get('sent')||null;if(!sent)C.sentRev=0;render();syncPv(true)})();
+(async()=>{await DB.open();const c=await DB.get('C');if(c)C={...defaults(),...c,settings:{...defaults().settings,...c.settings}};else if(LIST[0]){load(LIST[0]);C.rev++}sent=await DB.get('sent')||null;if(!sent)C.sentRev=0;render();syncPv(true)})();
 </script>
 </body>
 </html>

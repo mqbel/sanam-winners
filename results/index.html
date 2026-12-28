@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>شاشة إعلان النتائج</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,12 +26,14 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);co
 #frame{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none}
 #foot{position:absolute;left:460px;right:460px;top:896px;height:90px;display:grid;place-items:center;font-size:24px;color:var(--mut);white-space:nowrap}
 
+/* the hashtag is part of frame.svg; this cuts it out when the panel sets another one */
 #frame.nohash{clip-path:polygon(0 0,100% 0,100% 900px,1500px 900px,1500px 100%,0 100%)}
 #hash{position:absolute;right:204px;top:916px;height:68px;display:flex;align-items:center;font-weight:600;color:var(--cream);white-space:nowrap}
 
 /* Everything on the right ends at x=1716, in line with the hashtag: the channel logo sits in the corner beyond it. */
 .scr{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .5s,visibility 0s .5s}
 .scr.on{visibility:visible;opacity:1;transition:opacity .5s}
+.cut .scr{transition:none}
 #badge{position:absolute;right:204px;top:112px;height:56px;padding:0 28px;border-radius:18px;border:1px solid rgba(217,183,104,.55);background:rgba(217,183,104,.13);display:flex;align-items:center;font-size:25px;font-weight:600;color:#efe0a6;white-space:nowrap}
 
 /* waiting */
@@ -102,8 +105,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);co
 .fresh .info{animation:fromL .6s calc(0s - var(--e)) cubic-bezier(.2,.9,.3,1) both}
 .fresh .tags{animation:down .6s calc(0s - var(--e)) both}
 .name,.rw,.score,.ph{position:relative;overflow:hidden}
-.name .d,.nm .d,.tag .d{display:inline-block}
-.nm .d{display:-webkit-box}
+.name .d,.tag .d{display:inline-block}
 .ph .d{position:absolute;inset:0}
 .flag{position:absolute;z-index:1;right:12px;bottom:10px;width:216px;height:168px;object-fit:contain;transform-origin:92% 100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
 .fresh .d{animation:data .65s calc(var(--d) - var(--e)) cubic-bezier(.2,.9,.25,1) both}
@@ -141,7 +143,7 @@ body.clean{cursor:none}
   <div id="foot"></div><div id="hash"></div>
 
   <section class="scr" id="wait">
-    <div id="cup"><svg viewBox="0 0 24 24" fill="none" stroke="#f5d000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H4V7a3.5 3.5 0 0 0 3.5 3.500M17 5.500h3V7a3.5 3.5 0 0 1-3.5 3.500M12 14v4M8 20.500h8M9.5 18h5"/></svg></div>
+    <div id="cup"><svg viewBox="0 0 24 24" fill="none" stroke="#f5d000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H4V7a3.5 3.5 0 0 0 3.5 3.5M17 5.5h3V7a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 20.5h8M9.5 18h5"/></svg></div>
     <div class="wbox" id="wT"><span></span></div>
     <div class="wbox" id="wS"></div>
     <div id="wP"><i></i><span></span></div>
@@ -194,7 +196,7 @@ const USER=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 /* ---------- rendering ---------- */
 /* Reveal timeline in ms from the moment the layout appears: 600 to come in, 2000 of empty layout, then the data. */
 const T0=2600,AT={net:T0,entry:T0,cat:T0+250,color:T0+500,camel:T0+900,name:T0+1700,owner:T0+2500,flag:T0+3000,score:T0+3400},CLIMB=1600,DONE=AT.score+CLIMB;
-const photo=(src,alt,d,extra='')=>`<div class="ph s" style="--d:${d}ms"><div class="d">${src?`<img class="bg" src="${src}" alt=""><img class="fg" src="${src}" alt="">`:alt}</div>${extra}</div>`;
+const photo=(src,alt,d,extra='')=>`<div class="ph s" style="--d:${d}ms"><div class="d">${src?`<img class="bg" src="${esc(src)}" alt=""><img class="fg" src="${esc(src)}" alt="">`:alt}</div>${extra}</div>`;
 const score=v=>(+v||0).toFixed(2);
 function fit(el,max,min=16){ // long text shrinks instead of being cut
   el.style.fontSize=max+'px';const w=el.clientWidth-parseFloat(getComputedStyle(el).paddingLeft)*2,r=document.createRange();r.selectNodeContents(el);
@@ -211,7 +213,7 @@ function paint(){const s=S.settings;
       <div class="tags">${w.net?`<div class="tag net"><small>${esc(s.netCap)}</small><b>${esc(s.netWord)} <span class="d" style="--d:${AT.net}ms">${esc(w.net)}</span></b></div>`:''}${s.rankCap||s['p'+p]?`<div class="tag rk"><small>${esc(s.rankCap)}</small><b>${esc(s['p'+p])}</b></div>`:''}</div>
       <div class="grid"><div class="own"><div class="cap">${s.ownTitle?USER:''}<span>${esc(s.ownTitle)}</span></div><div class="pcard">${photo(w.ownerImg,PERSON,AT.owner,`<img class="flag" style="--d:${AT.flag}ms" src="flag-${p}.png" alt="">`)}<div class="nm"><small>${esc(s.ownCap)}</small><b class="d" style="--d:${AT.owner}ms">${esc(w.owner||'—')}</b></div></div></div>
         <div class="cam">${photo(w.camelImg,CAMEL,AT.camel)}</div>
-        <div class="info"><div class="name s" style="--d:${AT.name}ms"><span class="d">${esc(w.name||'—')}</span></div>${rows.map(([k,v,d])=>`<div class="rw s" style="--d:${d}ms"><span>${k}</span>${v}</div>`).join('')}
+        <div class="info"><div class="name s" style="--d:${AT.name}ms"><span class="d">${esc(w.name||'—')}</span></div>${rows.map(([k,v,d])=>`<div class="rw s" style="--d:${d}ms"><span>${esc(k)}</span>${v}</div>`).join('')}
           <div class="score s" style="--d:${AT.score}ms;--end:${DONE}ms"><small>${esc(s.scoreCap)}</small><div class="v num"><b class="d">${score(w.score)}</b>${s.outOf?`<i dir="ltr">${esc(s.outOf)} /</i>`:''}</div></div></div></div>`;$('w'+p).classList.remove('fresh')});
   fitAll();resume()}
 const width=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width/($('stage').getBoundingClientRect().width/1920||1)};
@@ -264,14 +266,17 @@ function scale(){$('stage').style.transform=`scale(${Math.min(innerWidth/1920,in
 addEventListener('resize',scale);
 
 /* ---------- link with control.html ---------- */
-let ctl=null,booted=false;
-function post(m){const w=ctl||window.opener||(window.parent!==window?window.parent:null);try{w&&w.postMessage({...m,app:'results',seq,left:left(),preview:PREVIEW},'*')}catch(e){}}
+/* Both windows must come from the same site. Pages opened as local files have no origin to compare. */
+const LOCAL=location.protocol==='file:',TARGET=LOCAL?'*':location.origin,trusted=e=>LOCAL||e.origin===location.origin;
+let ctl=null,booted=false,shown=false; // shown: the panel has sent real data
+function post(m){const w=ctl||window.opener||(window.parent!==window?window.parent:null);try{w&&w.postMessage({...m,app:'results',seq,left:left(),preview:PREVIEW},TARGET)}catch(e){}}
 function report(){if(booted)post({type:'status',cur})}
-addEventListener('message',e=>{const m=e.data;if(!m||m.app!=='results'||m.preview!==undefined)return;ctl=e.source;if(m.seq!==undefined)seq=m.seq;
+addEventListener('message',e=>{const m=e.data;if(!trusted(e)||!m||m.app!=='results'||m.preview!==undefined)return;ctl=e.source;if(m.seq!==undefined)seq=m.seq;
   if(m.type==='state'){S={settings:{...defaults().settings,...m.S.settings},winners:m.S.winners};if(!PREVIEW)DB.set('state',S);
-    paint();if(m.cur!==cur||!shown){shown=true;go(m.cur||0,true)}else report()} // same step: only the text changes, a running countdown goes on
+    if(m.cur===cur&&shown){paint();report();return} // same step: only the text changes, a running countdown goes on
+    // another step: cut to it without a fade, so the page being left never shows the new data
+    shown=true;$('stage').classList.add('cut');go(m.cur||0,true);paint();void $('stage').offsetWidth;$('stage').classList.remove('cut')}
   else if(m.type==='go')go(m.i)});
-let shown=false;
 /* The first hello asks the panel for the live step; reporting our own step before that would reset the show after a reload. */
 function hello(){post({type:'hello',cur,boot:!booted});booted=true}
 setInterval(hello,1000);
@@ -286,7 +291,8 @@ if(!PREVIEW){
     else if(c==='KeyF')full()});
   let t;addEventListener('mousemove',()=>{document.body.classList.remove('clean');clearTimeout(t);t=setTimeout(()=>document.body.classList.add('clean'),2500)});
 }
-document.fonts.ready.then(fitAll);
+document.fonts.addEventListener('loadingdone',paint); // text is measured again once the web font is in
+const awake=()=>{if(!PREVIEW&&!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};awake();document.addEventListener('visibilitychange',awake); // the display must not sleep on the waiting screen
 (async()=>{scale();paint();if(!PREVIEW)await DB.open();
   if(!window.opener&&!PREVIEW&&!shown){const s=await DB.get('state');if(s&&!shown){S={...s,settings:{...defaults().settings,...s.settings}};paint()}}
   if(!shown)go(0,true);hello()})();
