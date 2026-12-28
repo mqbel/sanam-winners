@@ -20,7 +20,8 @@ button,input,select{font:inherit;color:inherit}
 .conn span{white-space:nowrap}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield}
-@media(max-width:980px){.g4{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}}
+@media(max-width:1320px){.top{flex-wrap:wrap}.races{flex-basis:100%}}
+@media(max-width:980px){.g4{grid-template-columns:1fr 1fr}}
 .top .sp{flex:1}
 .conn{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
 .conn i{width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 8px var(--bad)}
@@ -62,6 +63,17 @@ h3{font-size:15px;color:var(--gold2);margin:4px 0 12px}
 .imgf .th{width:62px;height:62px;border-radius:9px;background:#0f1b13;border:1px dashed var(--line2);overflow:hidden;flex:none;display:grid;place-items:center;color:var(--mut);font-size:11px}
 .imgf .th img{width:100%;height:100%;object-fit:cover}
 .imgf input[type=file]{min-width:0;flex:1;font-size:12px}
+/* races */
+.races{display:flex;gap:6px;flex-wrap:wrap}
+.races button{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--line2);border-radius:10px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.races button:hover{background:var(--p2)}
+.races button.on{background:var(--gold);border-color:var(--gold);color:#1d1a0a;font-weight:700}
+.races i{width:9px;height:9px;border-radius:50%;background:#4a574c}
+.races i.part{background:var(--warn)}.races i.ok{background:var(--ok)}
+.races em{font-style:normal;font-size:11px;font-weight:700;background:var(--bad);color:#fff;border-radius:6px;padding:1px 6px}
+.rhead{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.rhead h2{font-size:22px;color:var(--gold2);line-height:1.3}
+.rhead .btn{margin-inline-start:auto;font-size:16px;padding:11px 20px}
 /* winners */
 .pl{display:flex;gap:8px;margin-bottom:16px}
 .pl button{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--p2);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:right;min-width:0}
@@ -106,13 +118,14 @@ dialog p{white-space:pre-line;margin-bottom:16px;max-height:50vh;overflow:auto}
   <h1>لوحة تحكم النتائج</h1>
   <div class="conn" id="conn"><i></i><span id="connT">شاشة الجمهور غير متصلة</span></div>
   <div class="sp"></div>
-  <button class="btn" onclick="openAudience()">فتح شاشة الجمهور ↗</button>
-  <button class="btn ghost" onclick="exportData()">تصدير</button>
-  <button class="btn ghost" onclick="$('imp').click()">استيراد</button>
+  <button class="btn ghost sm" onclick="exportData()">تصدير الكل</button>
+  <button class="btn ghost sm" onclick="$('imp').click()">استيراد</button>
   <input type="file" id="imp" accept=".json" hidden onchange="importData(this.files[0]);this.value=''">
+  <div class="races" id="races"></div>
 </div>
 <div class="wrap">
   <main>
+    <div class="rhead"><div><h2 id="rT"></h2><span class="note" id="rN"></span></div><button class="btn pri" id="runB" onclick="runRace()"></button></div>
     <div class="approve" id="approve"></div>
     <div class="tabs" id="tabs"></div>
     <div class="card pane" id="pane"></div>
@@ -122,12 +135,12 @@ dialog p{white-space:pre-line;margin-bottom:16px;max-height:50vh;overflow:auto}
     <div class="pv"><iframe id="pv" src="index.html?preview=1" title="معاينة"></iframe></div>
     <div class="note">المعاينة تعرض تعديلاتك قبل الاعتماد، والجمهور ما يشوفها.</div>
     <div class="card nowbox"><div class="row" style="justify-content:space-between">
-      <div><div class="k">على شاشة الجمهور الآن</div><div class="v" id="nowV">—</div><div class="who" id="nowW"></div></div>
+      <div><div class="k" id="nowK"></div><div class="v" id="nowV">—</div><div class="who" id="nowW"></div></div>
       <div style="text-align:left"><div class="k">التالي</div><div class="v" id="nextV" style="font-size:14px">—</div><div class="who" id="nextW"></div></div>
     </div></div>
     <div class="ctrl">
-      <button class="btn" onclick="restart()">⟲ شاشة الانتظار</button>
-      <button class="btn" onclick="step(-1)">السابق</button>
+      <button class="btn" id="backB" onclick="restart()">⟲ شاشة الانتظار</button>
+      <button class="btn" id="prevB" onclick="step(-1)">السابق</button>
       <button class="btn pri next" id="nextB" onclick="step(1)">التالي ◀</button>
     </div>
     <div class="row note"><label class="chk" style="margin:0"><input type="checkbox" id="snd" onchange="setSound(this.checked)"> صوت دقات مع العداد</label>
@@ -138,7 +151,7 @@ dialog p{white-space:pre-line;margin-bottom:16px;max-height:50vh;overflow:auto}
 <div class="toast" id="toast"></div>
 <dialog id="dlg"><p id="dlgT"></p><div class="row"><button class="btn pri" id="dlgY">نعم</button><button class="btn" id="dlgN">لا</button></div></dialog>
 
-<script src="races.js"></script>
+<script src="races.js?v=2"></script> <!-- raise the number when races.js changes, so browsers drop the old copy -->
 <script>
 const PLACE={1:'الأول',2:'الثاني',3:'الثالث'};
 const ORDER=[3,1,2]; // order of announcement
@@ -151,93 +164,119 @@ function ask(text,only){$('dlgT').textContent=text;$('dlgY').textContent=only?'�
 const f2=n=>(+n||0).toFixed(2);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hasScore=w=>w.score!==''&&w.score!=null;
-const SAMPLE='اسم المالك';
-function defaults(){const w=(name,entry,score,net)=>({name,entry,score,net,owner:SAMPLE,camelImg:'',ownerImg:''});
-  return {rev:1,sentRev:0,winners:{1:w('الدرعية','5903',94,'1'),2:w('الناصرات','6214',90.5,'2'),3:w('الشعلة','5592',87.25,'3')},
-    settings:{line1:'مهرجان الملك عبدالعزيز للإبل - النسخة الحادية عشر',line2:'مزاين الابل - فردي - مفاريد بكار - حمر',cue:'ترقّبوا إعلان المراكز الفائزة...',
+/* What race i starts from: the general texts, then its own block in races.js. */
+function defaults(i){const p=LIST[i]||{},w=n=>({name:'',owner:'',entry:'',score:'',net:'',camelImg:'',ownerImg:'',...p.winners?.[n]});
+  return {rev:1,sentRev:0,winners:{1:w(1),2:w(2),3:w(3)},
+    settings:{line1:'مهرجان الملك عبدالعزيز للإبل - النسخة الحادية عشر',line2:'',cue:'ترقّبوا إعلان المراكز الفائزة...',
       badge:'البث الرسمي لإعلان النتائج',foot:'منظومة التحكيم الرقمي — نادي الإبل',
       hash:'#الزود_للذود',winLine1:'',winLine2:'',rankCap:'الترتيب النهائي',p1:'المركز الأول',p2:'المركز الثاني',p3:'المركز الثالث',netCap:'شاشة إعلان',netWord:'شبك',
       ownTitle:'مالك المطية',ownCap:'المالك',lEntry:'رقم الاشتراك',lCat:'الفئة',lOwner:'المالك',lColor:'لون الشوط',colorText:'',scoreCap:'النتيجة النهائية',outOf:'100',
-      category:'مفاريد بكار',color:'حمر',countSecs:5,sound:false}}}
-let C=defaults(),sent=null,tab='winners',sel=3;
+      category:'',color:COLORS[0],countSecs:5,sound:false,...p.settings}}}
+/* Every race keeps its own edits (C) and its own approved copy (sent). C and sent below are those of the open race. */
+const N=LIST.length||6,R=Array.from({length:N},(_,i)=>({C:defaults(i),sent:null}));
+let cur=0,air=0; // the race open in the panel, and the race on the audience screen
+const raceName=i=>`الشوط ${i+1}: ال${R[i].C.settings.color}`;
+const key=(k,i)=>i?k+i:k; // the first race keeps the names used when there was only one race
+let C=R[0].C,sent=null,tab='winners',sel=3;
 
 const DB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('results-control',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');
   q.onsuccess=()=>{this.db=q.result;res()};q.onerror=()=>res()}catch(e){res()}})},
   get(k){return new Promise(res=>{if(!this.db)return res(null);const t=this.db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>res(null)})},
   set(k,v){if(!this.db)return;try{const t=this.db.transaction('kv','readwrite');t.onabort=()=>toast('المتصفح ما قدر يحفظ البيانات — صدّرها احتياط');t.objectStore('kv').put(v,k)}catch(e){toast('المتصفح ما قدر يحفظ البيانات — صدّرها احتياط')}}};
-let saveT;
-function touch(rer){C.rev++;clearTimeout(saveT);saveT=setTimeout(()=>{DB.set('C',C);syncPv()},300);renderApprove();if(rer)render()}
+let saveT=0;
+function keep(){R[cur]={C,sent}}
+function save(){clearTimeout(saveT);saveT=0;keep();DB.set(key('C',cur),C)}
+function touch(rer){C.rev++;keep();clearTimeout(saveT);saveT=setTimeout(()=>{save();syncPv()},300);renderRaces();renderApprove();if(rer)render()}
+function openRace(i){if(i===cur)return;if(saveT)save();cur=i;({C,sent}=R[i]);sel=3;pvMode=null;DB.set('cur',cur);render();syncPv(true)}
 const buildS=()=>structuredClone({settings:C.settings,winners:C.winners});
-function problems(){const p=[],w=C.winners;if(!C.settings.line1.trim())p.push('العنوان الرئيسي فاضي');
-  ORDER.forEach(n=>{const x=w[n],t='المركز '+PLACE[n];if(!x.name.trim())p.push(t+' بدون اسم ناقة');if(!x.owner.trim()||x.owner===SAMPLE)p.push(t+' بدون اسم مالك');
-    if(!x.camelImg)p.push(t+' بدون صورة ناقة');if(!x.ownerImg)p.push(t+' بدون صورة مالك');
-    if(!hasScore(x))p.push(t+' بدون نتيجة');else if(x.score<0||x.score>100)p.push(`نتيجة ${t} لازم تكون من 0 إلى 100`)});
+function problems({winners:w,settings}=C){const p=[];if(!settings.line1.trim())p.push('العنوان الرئيسي فاضي');
+  ORDER.forEach(n=>{const x=w[n],t='المركز '+PLACE[n],miss=[!x.name.trim()&&'اسم الناقة',!x.owner.trim()&&'اسم المالك',!hasScore(x)&&'النتيجة',!x.camelImg&&'صورة الناقة',!x.ownerImg&&'صورة المالك'].filter(Boolean);
+    if(miss.length)p.push(`${t} ناقصه: ${miss.join('، ')}`);if(hasScore(x)&&(x.score<0||x.score>100))p.push(`نتيجة ${t} لازم تكون من 0 إلى 100`)});
   [[1,2],[2,3]].forEach(([a,b])=>{if(hasScore(w[a])&&hasScore(w[b])){if(+w[a].score<+w[b].score)p.push(`نتيجة المركز ${PLACE[a]} أقل من المركز ${PLACE[b]}`);
     else if(+w[a].score===+w[b].score)p.push(`نتيجة المركز ${PLACE[a]} تساوي المركز ${PLACE[b]}`)}});return p}
 
 /* same list as STEPS in index.html */
 const STEPS=[{t:'wait'},{t:'count'},{t:'win',p:3},{t:'count'},{t:'win',p:1},{t:'win',p:2}];
 const stepText=(s,i)=>s.t==='wait'?'شاشة الانتظار':s.t==='count'?'العداد قبل المركز '+PLACE[STEPS[i+1].p]:'إعلان المركز '+PLACE[s.p];
-const stepWho=(s,src)=>{if(s.t!=='win')return '';const w=src.winners[s.p];return `${w.name||'—'} ${f2(w.score)}`};
+const stepWho=(s,src)=>{if(s.t!=='win')return '';const w=src.winners[s.p];return `${w.name||'—'} ${hasScore(w)?f2(w.score):''}`};
 
 /* ---------- link with the screens ---------- */
 /* Both windows must come from the same site. Pages opened as local files have no origin to compare. */
 const LOCAL=location.protocol==='file:',TARGET=LOCAL?'*':location.origin,trusted=e=>LOCAL||e.origin===location.origin;
 let aud=null,audSeen=0;     // the audience window, and when it last reported
-let live=0,busyUntil=0;      // the step on air, and when its reveal is complete
+let live=0,busyUntil=0;      // the step of the race on air, and when its reveal is complete
 let pvCur=0,pvMode=null;     // the preview's step; pvMode null follows the show, a number pins the preview to that step
 let seq=1,adopted=false;     // seq numbers our commands so late reports are ignored; adopted: we know the step on air
 const audOn=()=>!!aud&&!aud.closed&&Date.now()-audSeen<4500;
 const pv=$('pv');
 const toAud=m=>{try{if(aud&&!aud.closed)aud.postMessage({...m,app:'results',seq},TARGET)}catch(e){}};
 const toPv=m=>{try{pv.contentWindow.postMessage({...m,app:'results',seq},TARGET)}catch(e){}};
-function openAudience(){if(audOn()){aud.focus();return toast('شاشة الجمهور مفتوحة من قبل')} // opening it again would reload it on air
-  if(!sent)approve(true);
-  const w=window.open('index.html','sanam-results','popup=yes,width=1280,height=720');
+function openAudience(){const w=window.open('index.html','sanam-results','popup=yes,width=1280,height=720');
   if(w){aud=w;toast('اسحب النافذة لشاشة العرض ثم انقر عليها نقرتين لملء الشاشة')}else toast('المتصفح منع فتح النافذة — اسمح بالنوافذ المنبثقة')}
+/* Puts the open race on the audience screen, starting from its waiting page, and opens the screen if it is closed. */
+async function runRace(){
+  if(cur===air&&sent){if(audOn()){aud.focus();toast('شاشة الجمهور شغالة على هذا الشوط')}else openAudience();return} // opening it again would reload it on air
+  if(cur!==air&&audOn()&&live>0&&!await ask(`شاشة الجمهور الحين على «${raceName(air)}»، ${stepText(STEPS[live],live)}.\nتنقلها إلى «${raceName(cur)}»؟`))return;
+  if((!sent||C.rev!==C.sentRev)&&!await approve())return;
+  if(cur!==air){air=cur;live=0;seq++;adopted=true;busyUntil=0;pvMode=null;DB.set('air',air);toAud({type:'state',S:sent,cur:0});syncPv(true)}
+  render();if(audOn())toast(`شاشة الجمهور الحين على «${raceName(cur)}»`);else openAudience()}
 addEventListener('message',e=>{const m=e.data;if(!trusted(e)||!m||m.app!=='results'||m.preview===undefined)return;
   if(m.preview){if(e.source!==pv.contentWindow)return;pvCur=m.cur;if(m.type==='hello'&&m.boot)return syncPv(true);
-    if(m.seq===seq&&!audOn()&&pvMode===null){busyUntil=Date.now()+m.left;if(m.type==='status'&&pvCur!==live){live=pvCur;renderLive()}}return}
+    if(m.seq===seq&&!audOn()&&pvMode===null&&cur===air){busyUntil=Date.now()+m.left;if(m.type==='status'&&pvCur!==live){live=pvCur;renderLive()}}return}
   aud=e.source;audSeen=Date.now();renderConn();
-  if(m.type==='hello'&&m.boot){adopted=true;if(sent)toAud({type:'state',S:sent,cur:live});return}
+  if(m.type==='hello'&&m.boot){adopted=true;const S=R[air].sent;if(S)toAud({type:'state',S,cur:live});return}
   if(!adopted){adopted=true;seq=m.seq} // this panel was reloaded mid-show: carry on from the step on screen
   if(m.seq!==seq)return; // sent before our last command reached the screen: its step is out of date
   busyUntil=Date.now()+m.left;
-  if(m.cur!==live){live=m.cur;renderLive();if(pvMode===null&&pvCur!==live)toPv({type:'go',i:live})}});
+  if(m.cur!==live){live=m.cur;renderLive();if(pvMode===null&&cur===air&&pvCur!==live)toPv({type:'go',i:live})}});
 setInterval(renderConn,1000);
-let pvT;function syncPv(now){clearTimeout(pvT);pvT=setTimeout(()=>toPv({type:'state',S:buildS(),cur:pvMode??live}),now?0:300)}
+let pvT;function syncPv(now){clearTimeout(pvT);pvT=setTimeout(()=>toPv({type:'state',S:buildS(),cur:pvMode??(cur===air?live:0)}),now?0:300)}
 function setPv(i){pvMode=i;syncPv(true);renderPvm()}
 async function guard(){if(!sent){if(!await ask('ما اعتمدت البيانات للحين. أعتمدها وأرسلها لشاشة الجمهور الحين؟'))return false;approve(true)}
   else if(C.rev!==C.sentRev&&!await ask('فيه تعديلات ما اعتمدتها — الجمهور بيشوف النسخة المعتمدة القديمة. تكمل؟'))return false;return true}
 async function show(i){const from=live;if(!await guard()||live!==from)return; // the show moved on while we were asking
   adopted=true;seq++;live=i;pvMode=null;toAud({type:'go',i});toPv({type:'go',i});renderLive();renderPvm()}
 let last=0;
-function step(d){if(d>0){if(STEPS[live].t==='count')return toast('العداد شغال، وينتقل لحاله');if(Date.now()<busyUntil)return toast('الكشف شغال، انتظر لين تطلع النتيجة');if(Date.now()-last<600)return;last=Date.now()}
+const offAir=()=>cur!==air&&(toast('هذا الشوط مو على شاشة الجمهور — اضغط «تشغيل شاشة الجمهور» أول'),true);
+function step(d){if(offAir())return;if(d>0){if(STEPS[live].t==='count')return toast('العداد شغال، وينتقل لحاله');if(Date.now()<busyUntil)return toast('الكشف شغال، انتظر لين تطلع النتيجة');if(Date.now()-last<600)return;last=Date.now()}
   const i=live+d;if(i>=0&&i<STEPS.length)show(i)}
-async function goTo(i){if(i!==live&&await ask(`تنتقل على شاشة الجمهور إلى «${stepText(STEPS[i],i)}»؟`))show(i)}
-async function restart(){if(live&&await ask('ترجع شاشة الجمهور لشاشة الانتظار؟'))show(0)}
-function setSound(on){C.settings.sound=on;if(on)toast('انقر مرة وحدة على شاشة الجمهور عشان يسمح المتصفح بالصوت');DB.set('C',C);if(sent){sent.settings.sound=on;DB.set('sent',sent);toAud({type:'state',S:sent,cur:live})}}
+async function goTo(i){if(!offAir()&&i!==live&&await ask(`تنتقل على شاشة الجمهور إلى «${stepText(STEPS[i],i)}»؟`))show(i)}
+async function restart(){if(!offAir()&&live&&await ask('ترجع شاشة الجمهور لشاشة الانتظار؟'))show(0)}
+function setSound(on){if(on)toast('انقر مرة وحدة على شاشة الجمهور عشان يسمح المتصفح بالصوت');
+  R.forEach((r,i)=>{r.C.settings.sound=on;DB.set(key('C',i),r.C);if(r.sent){r.sent.settings.sound=on;DB.set(key('sent',i),r.sent)}}); // one switch for all races
+  if(R[air].sent)toAud({type:'state',S:R[air].sent,cur:live})}
 /* Three new entries mean another race: the screen goes back to waiting, or its winner would show at once on the page still on air. */
 const otherRace=()=>!!sent&&[1,2,3].every(n=>['entry','name'].some(k=>sent.winners[n][k]!==C.winners[n][k])&&sent.winners[n].entry!==C.winners[n].entry);
-async function approve(silent){const p=problems();
-  if(!silent&&p.length&&!await ask('تنبيه:\n• '+p.join('\n• ')+'\n\nتعتمد كذا؟'))return;
-  const back=live>0&&otherRace();if(back){live=0;seq++;adopted=true;busyUntil=0;pvMode=null}
-  sent=buildS();C.sentRev=C.rev;DB.set('C',C);DB.set('sent',sent);toAud({type:'state',S:sent,cur:live});syncPv(true);renderApprove();renderLive();renderPvm();toast(back?'شوط جديد: تم الاعتماد ورجعت الشاشة للانتظار':'تم الاعتماد والإرسال لشاشة الجمهور')}
+/* Saves the approved copy. It reaches the audience at once only when this race is the one on air. Returns false if the user backs out. */
+async function approve(silent){const p=problems(),onAir=cur===air;
+  if(!silent&&p.length&&!await ask('تنبيه:\n• '+p.join('\n• ')+'\n\nتعتمد كذا؟'))return false;
+  const back=onAir&&live>0&&otherRace();if(back){live=0;seq++;adopted=true;busyUntil=0;pvMode=null}
+  sent=buildS();C.sentRev=C.rev;save();DB.set(key('sent',cur),sent);if(onAir)toAud({type:'state',S:sent,cur:live});
+  syncPv(true);renderRaces();renderApprove();renderLive();renderPvm();
+  toast(back?'بيانات شوط جديد: تم الاعتماد ورجعت الشاشة للانتظار':onAir?'تم الحفظ والاعتماد والإرسال لشاشة الجمهور':`تم حفظ واعتماد «${raceName(cur)}»`);return true}
 
 /* ---------- render ---------- */
-function render(){renderTabs();renderPane();renderApprove();renderLive();renderPvm()}
-function renderConn(){const on=audOn();$('conn').classList.toggle('on',on);$('connT').textContent=on?'شاشة الجمهور متصلة':'شاشة الجمهور غير متصلة'}
-function renderApprove(){const dirty=C.rev!==C.sentRev,p=problems(),el=$('approve');el.className='approve '+(dirty?'dirty':'clean');
-  el.innerHTML=`<div class="msg">${dirty?`<b>⚠ فيه تعديلات ما اعتمدتها</b><span>${sent?'الجمهور يشوف النسخة المعتمدة السابقة.':'ما فيه بيانات معتمدة للحين.'}</span>`
-    :'<b>✓ البيانات معتمدة ومرسلة لشاشة الجمهور</b><span>أي تعديل بعد الحين ما يوصل للجمهور إلا بعد ما تعتمده.</span>'}
-    ${p.length?`<span class="miss" style="display:block;margin-top:4px">${p.map(esc).join(' · ')}</span>`:''}</div>
-    <button class="btn pri" onclick="approve()" ${dirty?'':'disabled'}>اعتماد وإرسال للشاشة</button>`}
+function render(){renderRaces();renderTabs();renderPane();renderApprove();renderLive();renderPvm()}
+/* grey: nothing entered; orange: incomplete or not approved; green: complete and approved */
+const raceState=({C,sent})=>!sent&&ORDER.every(n=>!C.winners[n].name&&!C.winners[n].owner)?'':sent&&C.rev===C.sentRev&&!problems(C).length?'ok':'part';
+const STATE={'':'فاضي','part':'ناقص أو فيه تعديل ما اعتمدته','ok':'جاهز'};
+function renderRaces(){$('races').innerHTML=R.map((r,i)=>{const s=raceState(r);return `<button class="${i===cur?'on':''}" title="${STATE[s]}" onclick="openRace(${i})"><i class="${s}"></i>${i+1}. ال${esc(r.C.settings.color)}${i===air&&audOn()?'<em>على الشاشة</em>':''}</button>`}).join('');
+  $('rT').textContent=raceName(cur);$('rN').textContent=STATE[raceState(R[cur])]+' · أي شي تكتبه ينحفظ لحاله في هذا الشوط';
+  const on=cur===air&&audOn();$('runB').textContent=on?'● شغالة على شاشة الجمهور':'▶ تشغيل شاشة الجمهور';$('runB').classList.toggle('pri',!on)}
+let wasOn;function renderConn(){const on=audOn();$('conn').classList.toggle('on',on);$('connT').textContent=on?'شاشة الجمهور متصلة':'شاشة الجمهور غير متصلة';if(on!==wasOn){wasOn=on;renderRaces()}}
+function renderApprove(){const dirty=C.rev!==C.sentRev,p=problems(),el=$('approve'),onAir=cur===air;el.className='approve '+(dirty?'dirty':'clean');
+  el.innerHTML=`<div class="msg">${dirty?`<b>⚠ فيه تعديلات ما اعتمدتها</b><span>${!sent?'ما فيه بيانات معتمدة لهذا الشوط للحين.':onAir?'الجمهور يشوف النسخة المعتمدة السابقة.':'اعتمدها عشان يكون الشوط جاهز للعرض.'}</span>`
+    :`<b>✓ البيانات محفوظة ومعتمدة</b><span>${onAir?'أي تعديل بعد الحين ما يوصل للجمهور إلا بعد ما تعتمده.':'الشوط محفوظ. إذا جاء وقته اضغط «تشغيل شاشة الجمهور».'}</span>`}
+    ${p.length?`<span class="miss" style="display:block;margin-top:4px">${p.map(esc).join('<br>')}</span>`:''}</div>
+    <button class="btn pri" onclick="approve()" ${dirty?'':'disabled'}>${onAir?'اعتماد وإرسال للشاشة':'حفظ واعتماد'}</button>`}
 function renderTabs(){$('tabs').innerHTML=[['winners','الفائزون'],['race','الشوط'],['text','نصوص الشاشات']].map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${n}</button>`).join('')}
 function renderPvm(){$('pvm').innerHTML='<span class="note">المعاينة:</span>'+[[null,'البث الحالي'],[0,'الانتظار'],[2,'الثالث'],[4,'الأول'],[5,'الثاني']].map(([i,n])=>`<button class="btn sm ${pvMode===i?'on':''}" onclick="setPv(${i})">${n}</button>`).join('')}
-function renderLive(){const src=sent||buildS(),nx=STEPS[live+1];
+function renderLive(){const on=cur===air,src=R[air].sent||R[air].C,nx=STEPS[live+1]; // the box shows the race on air; the buttons and steps belong to the open race
+  $('nowK').textContent='على شاشة الجمهور الآن · '+raceName(air);
   $('nowV').textContent=stepText(STEPS[live],live);$('nowW').textContent=stepWho(STEPS[live],src);
-  $('nextV').textContent=nx?stepText(nx,live+1):'نهاية العرض';$('nextW').textContent=nx?stepWho(nx,src):'';$('nextB').disabled=!nx;
-  $('steps').innerHTML=STEPS.map((s,i)=>`<div class="st ${i===live?'cur':i<live?'done':''}" onclick="goTo(${i})"><span class="i num">${i+1}</span><span>${stepText(s,i)}</span><span class="who">${esc(stepWho(s,src))}</span></div>`).join('');
+  $('nextV').textContent=nx?stepText(nx,live+1):'نهاية العرض';$('nextW').textContent=nx?stepWho(nx,src):'';
+  $('nextB').disabled=!on||!nx;$('prevB').disabled=$('backB').disabled=!on;
+  $('steps').innerHTML=STEPS.map((s,i)=>`<div class="st ${!on?'':i===live?'cur':i<live?'done':''}" onclick="goTo(${i})"><span class="i num">${i+1}</span><span>${stepText(s,i)}</span><span class="who">${esc(stepWho(s,sent||C))}</span></div>`).join('');
   $('snd').checked=!!C.settings.sound}
 
 const get=path=>path.split('.').reduce((o,k)=>o?.[k],C);
@@ -246,9 +285,11 @@ function inp(label,path,type='text',extra=''){return `<div class="fld"><label>${
   oninput="set('${path}',this.type==='number'?(this.value===''?'':+this.value):this.value)"></div>`}
 function imgF(label,path){const v=get(path);return `<div class="fld"><label>${label}</label><div class="imgf"><div class="th">${v?`<img src="${esc(v)}">`:'لا يوجد'}</div>
   <input type="file" accept="image/*" onchange="loadImg(this.files[0],'${path}')">${v?`<button class="btn sm bad" onclick="set('${path}','',true)">حذف</button>`:''}</div></div>`}
-function loadImg(file,path,max=1600){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+function loadImg(file,path,max=1600){if(!file)return;const at=cur,r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
   const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-  c.getContext('2d').drawImage(im,0,0,c.width,c.height);set(path,c.toDataURL(/png|svg/.test(file.type)?'image/png':'image/jpeg',.9),true)};
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);const url=c.toDataURL(/png|svg/.test(file.type)?'image/png':'image/jpeg',.9);
+  if(at===cur)return set(path,url,true);
+  const [,n,side]=path.split('.'),o=R[at].C;o.winners[n][side]=url;o.rev++;DB.set(key('C',at),o);renderRaces()}; // the photo belongs to the race it was picked in
   im.onerror=()=>toast('الصورة ما انفتحت، جرّب PNG أو JPG');im.src=r.result};r.readAsDataURL(file)}
 const plHtml=()=>ORDER.map((n,i)=>{const w=C.winners[n];return `<button class="${n===sel?'on':''}" onclick="sel=${n};renderPane()"><span class="row"><span class="place pl${n}">المركز ${PLACE[n]}</span><small class="note">يُعلن ${['أولاً','ثانياً','أخيراً'][i]}</small></span>
   <b>${esc(w.name||'بدون اسم')}</b><small class="num ${hasScore(w)?'note':'miss'}">${hasScore(w)?f2(w.score):'بدون نتيجة'}</small></button>`}).join('');
@@ -271,30 +312,43 @@ function renderPane(){const P=$('pane');
       <section data-pv="2"><h3>صفحة الفائز: المسميات</h3><div class="g2">${f('فوق صورة المالك','ownTitle')}${f('تحت صورة المالك','ownCap')}</div>
         <div class="g4">${f('خانة رقم الاشتراك','lEntry')}${f('خانة الفئة','lCat')}${f('خانة المالك','lOwner')}${f('خانة لون الشوط','lColor')}</div>
         <div class="g2">${f('فوق النتيجة','scoreCap')}${f('الرقم بعد النتيجة','outOf')}</div></section>
-      <button class="btn" onclick="resetText()">رجوع للنصوص الأصلية</button>`}
-  else{const s='settings.';P.innerHTML=`<h3>أشواط جاهزة</h3><div class="row" style="margin-bottom:16px">${LIST.map((r,i)=>`<button class="btn" onclick="loadRace(${i})">${esc(r.title)}</button>`).join('')}</div>
-      <h3>الشوط</h3>
+      <div class="row"><button class="btn" onclick="copyText()">انسخ المسميات لكل الأشواط</button><button class="btn" onclick="resetText()">رجوع للنصوص الأصلية</button></div>`}
+  else{const s='settings.';P.innerHTML=`      <h3>الشوط</h3>
       <div class="g2">${inp('الفئة',s+'category')}${inp('ثواني العداد',s+'countSecs','number','min="1" max="10"')}</div>
-      <div class="g2"><div class="fld"><label>لون الشوط</label><select onchange="set('settings.color',this.value)">${COLORS.map(c=>`<option ${c===C.settings.color?'selected':''}>${c}</option>`).join('')}</select></div>${inp('كلمة ثانية بدل اسم اللون (اختياري)',s+'colorText')}</div>
-      <h3>البيانات</h3><button class="btn bad" onclick="resetAll()">مسح كل شي والرجوع للبيانات التجريبية</button>`}}
+      <div class="g2"><div class="fld"><label>لون الشوط</label><select onchange="setColor(this.value)">${COLORS.map(c=>`<option ${c===C.settings.color?'selected':''}>${c}</option>`).join('')}</select></div>${inp('كلمة ثانية بدل اسم اللون (اختياري)',s+'colorText')}</div>
+      <h3>البيانات</h3><button class="btn bad" onclick="resetAll()">مسح بيانات هذا الشوط</button>`}}
 const TEXT=['line1','line2','cue','badge','foot','hash','winLine1','winLine2','rankCap','p1','p2','p3','netCap','netWord','ownTitle','ownCap','lEntry','lCat','lOwner','lColor','scoreCap','outOf'];
-async function resetText(){if(!await ask('ترجع كل النصوص للأصل؟ بيانات الفائزين ما تتغير.'))return;const d=defaults().settings;TEXT.forEach(k=>C.settings[k]=d[k]);touch(true)}
+async function resetText(){if(!await ask('ترجع كل النصوص للأصل؟ بيانات الفائزين ما تتغير.'))return;const d=defaults(cur).settings;TEXT.forEach(k=>C.settings[k]=d[k]);touch(true)}
 document.addEventListener('focusin',e=>{const s=e.target.closest('[data-pv]');if(s&&pvMode!==+s.dataset.pv)setPv(+s.dataset.pv)}); // the preview shows the screen whose text is being edited
+/* The labels are the same in every race; the subtitles name the race, so they are not copied. */
+async function copyText(){if(!await ask('تنسخ مسميات هذا الشوط لباقي الأشواط؟ العناوين الفرعية وبيانات الفائزين ما تتغير. والأشواط اللي اعتمدتها تحتاج اعتماد من جديد.'))return;
+  const ks=TEXT.filter(k=>k!=='line2'&&k!=='winLine2');R.forEach((r,i)=>{if(i===cur||ks.every(k=>r.C.settings[k]===C.settings[k]))return;ks.forEach(k=>r.C.settings[k]=C.settings[k]);r.C.rev++;DB.set(key('C',i),r.C)});
+  renderRaces();toast('تم نسخ المسميات لكل الأشواط')}
+/* The subtitle ends with the colour, so it follows the choice. */
+function setColor(v){const s=C.settings,o=s.color;['line2','winLine2'].forEach(k=>{if(s[k].endsWith(' '+o))s[k]=s[k].slice(0,-o.length)+v});s.color=v;touch(true)}
 function swap(n){const w=C.winners;[w[sel],w[n]]=[w[n],w[sel]];sel=n;touch(true)}
 
-function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({kind:'results',...C})],{type:'application/json'}));
-  a.download=`بيانات-النتائج-${new Date().toISOString().slice(0,10)}.json`;a.click()}
+function exportData(){if(saveT)save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({kind:'results-all',races:R.map(r=>r.C)})],{type:'application/json'}));
+  a.download=`بيانات-كل-الأشواط-${new Date().toISOString().slice(0,10)}.json`;a.click()}
+const okRace=d=>[1,2,3].every(n=>d?.winners?.[n]);
 /* Settings the data leaves out stay as they are, except wording tied to the previous race. A winner keeps its photos only if the entry number is the same. */
-function load(d){const blank={name:'',entry:'',score:'',net:'',owner:'',camelImg:'',ownerImg:''};C={...C,winners:Object.fromEntries([1,2,3].map(n=>[n,{...(C.winners[n].entry===d.winners[n].entry?C.winners[n]:blank),...d.winners[n]}])),settings:{...C.settings,colorText:'',winLine2:'',...d.settings}}}
-async function loadRace(i){const r=LIST[i];if(!r||!await ask(`تعبّي بيانات «${r.title}» بدل البيانات الحالية؟`))return;load(r);touch(true);toast('تعبّت البيانات — راجع واعتمد')}
-function importData(f){if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(d.kind!=='results'||![1,2,3].every(n=>d.winners?.[n]))throw 0;
-  load(d);touch(true);toast('تم الاستيراد — راجع واعتمد')}
-  catch(e){ask('الملف غير صالح: لازم يكون تصدير من لوحة النتائج هذي',true)}})}
-async function resetAll(){if(!await ask('مسح كل البيانات والصور والرجوع للبيانات التجريبية؟'))return;const r=C.rev,q=C.sentRev;C=defaults();C.rev=r;C.sentRev=q;touch(true)}
+function merged(C,d){const blank={name:'',entry:'',score:'',net:'',owner:'',camelImg:'',ownerImg:''};
+  return {rev:C.rev,sentRev:C.sentRev,winners:Object.fromEntries([1,2,3].map(n=>[n,{...(C.winners[n].entry===d.winners[n].entry?C.winners[n]:blank),...d.winners[n]}])),settings:{...C.settings,colorText:'',winLine2:'',...d.settings}}}
+function load(d){C=merged(C,d)}
+async function importData(f){if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){}
+  if(d?.kind==='results-all'&&Array.isArray(d.races)&&d.races.length<=N&&d.races.every(okRace)){
+    if(!await ask('الملف فيه كل الأشواط. تعبّيها بدل البيانات الحالية في كل الأشواط؟'))return;
+    if(saveT)save();d.races.forEach((x,i)=>{const c=R[i].C=merged(R[i].C,x);c.rev++;DB.set(key('C',i),c)});({C,sent}=R[cur]);render();syncPv(true);toast('تم استيراد كل الأشواط — راجع واعتمد كل شوط')}
+  else if(d?.kind==='results'&&okRace(d)){if(!await ask(`الملف فيه شوط واحد. تعبّيه في «${raceName(cur)}»؟`))return;load(d);touch(true);toast('تم الاستيراد — راجع واعتمد')}
+  else ask('الملف غير صالح: لازم يكون تصدير من لوحة النتائج هذي',true)}
+async function resetAll(){if(!await ask(`تمسح بيانات وصور «${raceName(cur)}» وترجعها للبداية؟ باقي الأشواط ما تتأثر.`))return;C={...defaults(cur),rev:C.rev,sentRev:C.sentRev};touch(true)}
 let toastT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200)}
 addEventListener('keydown',e=>{if(e.repeat||$('dlg').open||e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase();if(e.target.matches('button')&&k===' ')return;
   if(k===' '||k==='pagedown'||k==='arrowright'){e.preventDefault();step(1)}else if(k==='arrowleft'||k==='pageup'){e.preventDefault();step(-1)}});
-(async()=>{await DB.open();const c=await DB.get('C');if(c)C={...defaults(),...c,settings:{...defaults().settings,...c.settings}};else if(LIST[0]){load(LIST[0]);C.rev++}sent=await DB.get('sent')||null;if(!sent)C.sentRev=0;render();syncPv(true)})();
+addEventListener('pagehide',()=>{if(saveT)save()});
+(async()=>{await DB.open();
+  await Promise.all(R.map(async(r,i)=>{const c=await DB.get(key('C',i));if(c)r.C={...r.C,...c,settings:{...r.C.settings,...c.settings}};r.sent=await DB.get(key('sent',i))||null;if(!r.sent)r.C.sentRev=0}));
+  const at=async k=>{const v=await DB.get(k);return R[v]?v:0};air=await at('air');cur=await at('cur');({C,sent}=R[cur]);render();syncPv(true)})();
 </script>
 </body>
 </html>
