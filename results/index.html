@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شاشة إعلان النتائج</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f5d000;--sand:#d9b768;--cream:#e7dec4;--txt:#f6f3e8;--mut:#9fb0a5;--line:rgba(217,183,104,.28);
+  --font:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);color:var(--txt)}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:absolute;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1000px 760px at 50% 48%,#0d2a1f 0%,#0a2118 45%,#071710 100%)}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.band{position:absolute;left:0;right:0}
+.band.t{top:0;height:196px;background:linear-gradient(180deg,#1c2622,#18231e);border-bottom:1px solid var(--line)}
+.band.b{bottom:0;height:184px;background:#06130d;border-top:1px solid var(--line)}
+/* This page is a broadcast output, so its motion ignores the computer's reduced-motion setting. */
+.dot{position:absolute;border-radius:50%;background:#c3b52f;animation:drift linear infinite alternate,glow 3s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(var(--dx),var(--dy))}}
+@keyframes glow{from{opacity:.35}to{opacity:.95}}
+#confetti{position:absolute;inset:0;pointer-events:none}
+#frame{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none}
+#foot{position:absolute;left:460px;right:460px;top:896px;height:90px;display:grid;place-items:center;font-size:24px;color:var(--mut);white-space:nowrap}
+
+#frame.nohash{clip-path:polygon(0 0,100% 0,100% 900px,1500px 900px,1500px 100%,0 100%)}
+#hash{position:absolute;right:204px;top:916px;height:68px;display:flex;align-items:center;font-weight:600;color:var(--cream);white-space:nowrap}
+
+/* Everything on the right ends at x=1716, in line with the hashtag: the channel logo sits in the corner beyond it. */
+.scr{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .5s,visibility 0s .5s}
+.scr.on{visibility:visible;opacity:1;transition:opacity .5s}
+#badge{position:absolute;right:204px;top:112px;height:56px;padding:0 28px;border-radius:18px;border:1px solid rgba(217,183,104,.55);background:rgba(217,183,104,.13);display:flex;align-items:center;font-size:25px;font-weight:600;color:#efe0a6;white-space:nowrap}
+
+/* waiting */
+#cup{position:absolute;left:50%;top:252px;width:160px;height:160px;margin-left:-80px;border-radius:50%;border:2px solid #c9b52c;background:linear-gradient(180deg,#48472c,#13261b);display:grid;place-items:center;animation:halo 2.4s ease-in-out infinite alternate}
+#cup svg{width:62px;height:62px}
+@keyframes halo{from{box-shadow:0 0 34px rgba(245,208,0,.22)}to{box-shadow:0 0 84px rgba(245,208,0,.5)}}
+.wbox{position:absolute;left:204px;width:1512px;text-align:center;white-space:nowrap}
+#wT{top:442px;height:150px;line-height:150px;font-weight:700}
+#wT span{background:linear-gradient(180deg,#f7e27a 22%,#f5d000 50%,#d9a95a 82%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:16px 0 28px}
+#wS{top:600px;height:70px;line-height:70px;font-weight:600;color:#e9ecea}
+#wP{position:absolute;top:712px;left:50%;transform:translateX(-50%);height:84px;padding:0 44px;border-radius:42px;border:2px solid rgba(217,183,104,.65);background:#0b2219;box-shadow:0 14px 40px rgba(0,0,0,.35);display:flex;align-items:center;gap:20px;font-size:32px;font-weight:600;color:#efe6b8;white-space:nowrap}
+#wP i{width:20px;height:20px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px var(--gold);animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.08;transform:scale(.7)}}
+
+/* counter */
+.ring{position:absolute;top:210px;left:624px;width:672px;height:672px}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#arc{stroke-dasharray:515}
+#arc.run{animation:drain 1s linear}
+@keyframes drain{from{stroke-dashoffset:0}to{stroke-dashoffset:515}}
+#cNum{position:absolute;inset:0;display:grid;place-items:center;font-size:430px;font-weight:700;color:var(--gold);line-height:1;text-shadow:0 0 60px rgba(245,208,0,.45)}
+#cNum.pop{animation:pop .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes pop{from{transform:scale(1.5);opacity:.4}}
+
+/* winner page */
+.win{--pc:#f5d000;--pcd:#d9a92a}
+.win.p2{--pc:#e3e8ec;--pcd:#aab4bd}.win.p3{--pc:#e3a771;--pcd:#b87840}
+.hd{position:absolute;left:636px;width:690px;top:76px;height:124px;display:flex;flex-direction:column;justify-content:center;text-align:center;white-space:nowrap}
+.hd .a{font-weight:700;line-height:1.35;color:var(--sand)}
+.hd .b{font-weight:500;line-height:1.5;color:var(--cream)}
+.tags{position:absolute;right:204px;top:98px;height:84px;display:flex;gap:14px;direction:ltr}
+.tag{border-radius:16px;padding:0 calc(20px*var(--k,1));display:flex;flex-direction:column;justify-content:center;text-align:center;white-space:nowrap;direction:rtl}
+.tag small{font-size:calc(17px*var(--k,1));line-height:1.3}.tag b{font-size:calc(27px*var(--k,1));line-height:1.25}
+.tag.rk{border:2px solid var(--pc);background:rgba(255,255,255,.04);color:var(--pc)}
+.tag.rk small{color:var(--cream)}
+.tag.net{background:linear-gradient(180deg,#e2c275,#c79f4e);color:#1c1808}
+.grid{position:absolute;left:204px;top:212px;width:1512px;height:668px;display:grid;grid-template-columns:513px 513px 446px;gap:20px}
+/* owner and camel boxes are the same size; the 46px drop lines them and the left column up under the owner caption */
+.cam,.info{margin-top:46px}
+.own{display:flex;flex-direction:column;gap:10px;min-width:0}
+.own .cap{height:36px;display:flex;align-items:center;gap:10px;font-size:25px;font-weight:600;color:var(--sand)}
+.own .cap svg{width:28px;height:28px}
+.pcard{flex:1;min-height:0;border:2px solid rgba(217,183,104,.6);border-radius:20px;overflow:hidden;background:#0c1d15;display:flex;flex-direction:column}
+.ph{position:relative;flex:1;min-height:0;overflow:hidden;background:#13281e}
+.ph .bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(20px) brightness(.6)}
+.ph .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.own .nm{flex:none;height:124px;border-top:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 14px}
+.own .nm small{font-size:18px;color:var(--sand)}
+.own .nm b{font-size:27px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cam{border:1px solid rgba(217,183,104,.5);border-radius:26px;padding:8px}
+.cam .ph{height:100%;border-radius:18px}
+.info{display:flex;flex-direction:column;gap:12px;min-width:0}
+.name{flex:none;height:108px;border:4px solid var(--pcd);border-radius:16px;background:#0a1d14;display:flex;align-items:center;justify-content:center;padding:0 18px;font-weight:700;white-space:nowrap;overflow:hidden}
+.rw{flex:1;min-height:0;max-height:92px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:#13241c;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;font-size:23px}
+.rw span:first-child{flex:none;color:var(--mut)}
+.rw b{min-width:0;flex:1;text-align:left;font-size:27px;white-space:nowrap;overflow:hidden}
+.rw .cat{color:var(--sand)}
+.rw .chip{flex:none;border-radius:9px;padding:3px 18px;border:1px solid rgba(255,255,255,.25)}
+.score{flex:none;height:186px;margin-top:auto;border-radius:18px;background:linear-gradient(110deg,var(--pcd),var(--pc) 55%,var(--pcd));box-shadow:0 0 40px -8px var(--pcd);color:#14120a;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cap span,.nm small,.score small,.rw>span{white-space:nowrap}
+.score small{font-size:25px;font-weight:600;line-height:1.3}
+.score .v{direction:rtl;display:flex;align-items:baseline;gap:14px;font-weight:700;line-height:1.05}
+.score .v b{font-size:92px;direction:ltr;min-width:2.5ch}.score .v i{font-style:normal;font-size:38px;opacity:.6}
+/* Reveal: the empty layout comes in first, holds two seconds, then each piece of data (.d) opens in turn, the score last.
+   --d is when a piece opens. --e is the time already elapsed, so a correction approved mid-reveal carries on from the same moment. */
+.fresh .cam{animation:zoom .6s calc(0s - var(--e)) cubic-bezier(.2,.9,.3,1) both}
+.fresh .own{animation:fromR .6s calc(0s - var(--e)) cubic-bezier(.2,.9,.3,1) both}
+.fresh .info{animation:fromL .6s calc(0s - var(--e)) cubic-bezier(.2,.9,.3,1) both}
+.fresh .tags{animation:down .6s calc(0s - var(--e)) both}
+.name,.rw,.score,.ph{position:relative;overflow:hidden}
+.name .d,.nm .d,.tag .d{display:inline-block}
+.nm .d{display:-webkit-box}
+.ph .d{position:absolute;inset:0}
+.fresh .d{animation:data .65s calc(var(--d) - var(--e)) cubic-bezier(.2,.9,.25,1) both}
+.fresh .ph .d{animation:iris 1s calc(var(--d) - var(--e)) cubic-bezier(.3,.8,.2,1) both}
+.fresh .name .d,.fresh .score .d{animation:slam .55s calc(var(--d) - var(--e)) cubic-bezier(.2,1.1,.3,1) both}
+/* a faint light breathes over the empty boxes while waiting, then a bright one sweeps each box as its data opens */
+.fresh .s::before{content:"";position:absolute;inset:0;background:rgba(245,208,0,.13);animation:breathe 1s calc(.6s - var(--e)) ease-in-out 2 both}
+.fresh .s::after{content:"";position:absolute;z-index:2;top:-20%;bottom:-20%;left:0;width:60%;background:linear-gradient(90deg,transparent,rgba(255,244,190,.75),transparent);animation:sweep .8s calc(var(--d) - var(--e)) ease-out both}
+.fresh .score{animation:land .7s calc(var(--end) - var(--e)) ease-out}
+@keyframes data{from{opacity:0;transform:translateY(26px) scale(1.25);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes iris{from{clip-path:circle(0% at 50% 50%);transform:scale(1.3);filter:brightness(2.4)}to{clip-path:circle(75% at 50% 50%);transform:none;filter:brightness(1)}}
+@keyframes slam{from{opacity:0;transform:scale(2.4);filter:blur(16px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes breathe{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes sweep{from{transform:translateX(-190%) skewX(-18deg)}to{transform:translateX(250%) skewX(-18deg)}}
+@keyframes land{0%{transform:none}35%{transform:scale(1.06);box-shadow:0 0 110px 10px var(--pc)}100%{transform:none}}
+@keyframes zoom{from{opacity:0;transform:scale(.92)}}
+@keyframes fromR{from{opacity:0;transform:translateX(60px)}}
+@keyframes fromL{from{opacity:0;transform:translateX(-60px)}}
+@keyframes down{from{opacity:0;transform:translateY(-20px)}}
+
+#hint{position:fixed;bottom:10px;left:10px;font-size:12px;color:rgba(255,255,255,.5);z-index:20;transition:opacity .5s}
+body.clean #hint,body.preview #hint{opacity:0}
+body.clean{cursor:none}
+</style>
+</head>
+<body class="clean">
+<div id="viewport"><div id="stage">
+  <div id="dots"></div>
+  <canvas id="confetti" width="1920" height="1080"></canvas>
+  <!-- the bands cover the confetti and dots, so nothing passes behind the logos and header text -->
+  <div class="band t"></div><div class="band b"></div>
+  <img id="frame" src="frame.svg" alt="">
+  <div id="foot"></div><div id="hash"></div>
+
+  <section class="scr" id="wait">
+    <div id="cup"><svg viewBox="0 0 24 24" fill="none" stroke="#f5d000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H4V7a3.5 3.5 0 0 0 3.5 3.500M17 5.500h3V7a3.5 3.5 0 0 1-3.5 3.500M12 14v4M8 20.500h8M9.5 18h5"/></svg></div>
+    <div class="wbox" id="wT"><span></span></div>
+    <div class="wbox" id="wS"></div>
+    <div id="wP"><i></i><span></span></div>
+  </section>
+
+  <section class="scr" id="count"><div class="ring">
+    <svg viewBox="0 0 188 188">
+      <circle cx="94" cy="94" r="82" fill="rgba(6,19,13,.55)" stroke="rgba(255,255,255,.1)" stroke-width="9"/>
+      <circle id="arc" cx="94" cy="94" r="82" fill="none" stroke="#f5d000" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+    <div id="cNum" class="num"></div></div></section>
+
+  <div class="scr" id="badgeBox"><div id="badge"></div></div>
+  <section class="scr win p1" id="w1"></section>
+  <section class="scr win p2" id="w2"></section>
+  <section class="scr win p3" id="w3"></section>
+</div></div>
+<div id="hint">مسافة: التالي · ←: السابق · F أو نقرتين: ملء الشاشة</div>
+
+<script>
+/* State arrives from control.html: {settings, winners:{1:{name,owner,entry,net,camelImg,ownerImg,score},2:..,3:..}} */
+const HASH='#الزود_للذود'; // drawn inside frame.svg; any other text replaces the drawing
+const COLORS={'شعل':'#d9a066','صفر':'#8a6a45','حمر':'#a0482a','شقح':'#e6d3ae','وضح':'#f6f3ea','مجاهيم':'#1c1917'};
+const DARK=['صفر','حمر','مجاهيم']; // chips that need light text
+/* The same steps are listed in control.html. There is no countdown before the second place. */
+const STEPS=[{t:'wait'},{t:'count'},{t:'win',p:3},{t:'count'},{t:'win',p:1},{t:'win',p:2}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PREVIEW=new URLSearchParams(location.search).has('preview');
+if(PREVIEW)document.body.classList.add('preview');
+
+function defaults(){return {settings:{line1:'مهرجان الملك عبدالعزيز للإبل - النسخة الحادية عشر',line2:'مزاين الابل - فردي - مفاريد بكار - حمر',
+    cue:'ترقّبوا إعلان المراكز الفائزة...',badge:'البث الرسمي لإعلان النتائج',foot:'منظومة التحكيم الرقمي — نادي الإبل',
+      hash:'#الزود_للذود',winLine1:'',winLine2:'',rankCap:'الترتيب النهائي',p1:'المركز الأول',p2:'المركز الثاني',p3:'المركز الثالث',netCap:'شاشة إعلان',netWord:'شبك',
+      ownTitle:'مالك المطية',ownCap:'المالك',lEntry:'رقم الاشتراك',lCat:'الفئة',lOwner:'المالك',lColor:'لون الشوط',colorText:'',scoreCap:'النتيجة النهائية',outOf:'100',
+      category:'مفاريد بكار',color:'حمر',countSecs:5,sound:false},
+  winners:{1:{},2:{},3:{}}}}
+let S=defaults(),cur=0,seq=0,timers=[];
+
+const DB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('results-audience',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');
+    q.onsuccess=()=>{this.db=q.result;res()};q.onerror=()=>res()}catch(e){res()}})},
+  get(k){return new Promise(res=>{if(!this.db)return res(null);const t=this.db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>res(null)})},
+  set(k,v){if(this.db)try{this.db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}};
+
+const CAMEL=`<svg viewBox="190 -70 400 488" preserveAspectRatio="xMidYMid slice"><rect y="-150" width="800" height="500" fill="#7db4e6"/><rect y="340" width="800" height="200" fill="#c07a35"/>
+<path d="M0 210Q200 165 380 200T800 185V344H0Z" fill="#d58f45"/><path d="M0 262Q260 230 520 262T800 255V344H0Z" fill="#c07a35"/><g transform="translate(130 -20) scale(.66)" fill="#ecdcbd"><path d="M270 300C270 230 330 205 380 215C410 190 460 190 490 220C520 222 540 238 548 258L575 200C580 175 585 140 600 120C610 105 635 100 650 108L668 112C672 118 668 126 660 126L640 128C628 150 618 190 606 236C598 268 590 300 560 318L556 330L560 465H546L536 340L520 335L518 465H504L496 332C440 340 380 335 340 325L330 465H316L312 330L300 325L296 465H282L280 320C272 314 270 308 270 300Z"/></g></svg>`;
+const PERSON=`<svg viewBox="0 0 334 440" preserveAspectRatio="xMidYMid slice"><rect width="334" height="440" fill="#16301f"/><g fill="#2f5240"><circle cx="167" cy="180" r="66"/><path d="M40 440c0-105 52-160 127-160s127 55 127 160z"/></g></svg>`;
+const USER=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2z"/></svg>`;
+
+/* ---------- rendering ---------- */
+/* Reveal timeline in ms from the moment the layout appears: 600 to come in, 2000 of empty layout, then the data. */
+const T0=2600,AT={net:T0,entry:T0,cat:T0+250,color:T0+500,camel:T0+900,name:T0+1700,owner:T0+2500,score:T0+3400},CLIMB=1600,DONE=AT.score+CLIMB;
+const photo=(src,alt,d)=>`<div class="ph s" style="--d:${d}ms"><div class="d">${src?`<img class="bg" src="${src}" alt=""><img class="fg" src="${src}" alt="">`:alt}</div></div>`;
+const score=v=>(+v||0).toFixed(2);
+function fit(el,max,min=16){ // long text shrinks instead of being cut
+  el.style.fontSize=max+'px';const w=el.clientWidth-parseFloat(getComputedStyle(el).paddingLeft)*2,r=document.createRange();r.selectNodeContents(el);
+  const k=$('stage').getBoundingClientRect().width/1920||1,need=r.getBoundingClientRect().width/k;if(need>w)el.style.fontSize=Math.max(min,Math.floor(max*w/need))+'px'}
+/* All three winner pages are built ahead of time, hidden, so their photos are already decoded at the reveal. */
+function paint(){const s=S.settings;
+  $('wT').firstChild.textContent=s.line1;$('wS').textContent=s.line2;$('wP').lastChild.textContent=s.cue;$('foot').textContent=s.foot;
+  const own=s.hash===HASH;$('frame').classList.toggle('nohash',!own);$('hash').textContent=own?'':s.hash;
+  $('badge').textContent=s.badge;$('badge').style.display=s.badge?'':'none';$('wP').style.display=s.cue?'':'none';
+  const chip=s.color?`<b class="chip d" style="background:${COLORS[s.color]||'#555'};color:${DARK.includes(s.color)?'#fff':'#1a1509'}">${esc(s.colorText||s.color)}</b>`:'';
+  [1,2,3].forEach(p=>{const w=S.winners[p]||{},rows=[w.entry&&[s.lEntry,`<b class="num fitv d">${esc(w.entry)}</b>`,AT.entry],s.category&&[s.lCat,`<b class="cat fitv d">${esc(s.category)}</b>`,AT.cat],
+      w.owner&&[s.lOwner,`<b class="fitv d">${esc(w.owner)}</b>`,AT.owner],chip&&[s.lColor,chip,AT.color]].filter(Boolean);
+    $('w'+p).innerHTML=`<div class="hd"><div class="a">${esc(s.winLine1||s.line1)}</div><div class="b">${esc(s.winLine2||s.line2)}</div></div>
+      <div class="tags">${w.net?`<div class="tag net"><small>${esc(s.netCap)}</small><b>${esc(s.netWord)} <span class="d" style="--d:${AT.net}ms">${esc(w.net)}</span></b></div>`:''}${s.rankCap||s['p'+p]?`<div class="tag rk"><small>${esc(s.rankCap)}</small><b>${esc(s['p'+p])}</b></div>`:''}</div>
+      <div class="grid"><div class="own"><div class="cap">${s.ownTitle?USER:''}<span>${esc(s.ownTitle)}</span></div><div class="pcard">${photo(w.ownerImg,PERSON,AT.owner)}<div class="nm"><small>${esc(s.ownCap)}</small><b class="d" style="--d:${AT.owner}ms">${esc(w.owner||'—')}</b></div></div></div>
+        <div class="cam">${photo(w.camelImg,CAMEL,AT.camel)}</div>
+        <div class="info"><div class="name s" style="--d:${AT.name}ms"><span class="d">${esc(w.name||'—')}</span></div>${rows.map(([k,v,d])=>`<div class="rw s" style="--d:${d}ms"><span>${k}</span>${v}</div>`).join('')}
+          <div class="score s" style="--d:${AT.score}ms;--end:${DONE}ms"><small>${esc(s.scoreCap)}</small><div class="v num"><b class="d">${score(w.score)}</b>${s.outOf?`<i dir="ltr">${esc(s.outOf)} /</i>`:''}</div></div></div></div>`;$('w'+p).classList.remove('fresh')});
+  fitAll();resume()}
+const width=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width/($('stage').getBoundingClientRect().width/1920||1)};
+function cap(el,max,room){el.style.fontSize=max+'px';const w=width(el);if(w>room)el.style.fontSize=Math.max(10,Math.floor(max*room/w))+'px'} // for boxes that grow with their text
+function fitAll(){fit($('wT'),84);fit($('wS'),44);cap($('badge'),25,980);cap($('wP').lastChild,32,1370);cap($('foot'),24,980);cap($('hash'),34,230);
+  [1,2,3].forEach(p=>{const q=x=>$('w'+p).querySelector(x);fit(q('.hd .a'),34);fit(q('.hd .b'),24);fit(q('.name'),42);cap(q('.cap span'),25,460);cap(q('.nm small'),18,470);cap(q('.score small'),25,410);
+    const t=q('.tags');t.style.setProperty('--k',1);const w=t.offsetWidth;if(w>380)t.style.setProperty('--k',Math.max(.4,(380-28)/(w-14)));
+    $('w'+p).querySelectorAll('.rw>span').forEach(e=>cap(e,23,200));$('w'+p).querySelectorAll('.fitv').forEach(e=>fit(e,27))})}
+
+function go(i,quiet){
+  timers.forEach(clearInterval);timers=[];rev=null;stopConfetti();
+  cur=Math.max(0,Math.min(STEPS.length-1,i));const st=STEPS[cur],on=st.t==='win'?'w'+st.p:st.t;
+  ['wait','count','w1','w2','w3'].forEach(id=>{$(id).classList.toggle('on',id===on);$(id).classList.remove('fresh')});
+  $('badgeBox').classList.toggle('on',st.t!=='win');
+  if(st.t==='count')runCount();
+  if(st.t==='win'&&!quiet)reveal(st.p);
+  report()}
+let rev=null; // the reveal in progress: {p,t0}
+function reveal(p){rev={p,t0:Date.now()};
+  timers.push(setTimeout(()=>{beep(523,.15);setTimeout(()=>beep(784,.4),130)},AT.score),setTimeout(()=>startConfetti(p===1?9000:3500),DONE),setInterval(climb,30));resume()}
+function resume(){if(!rev)return;const el=$('w'+rev.p),e=Date.now()-rev.t0;el.classList.remove('fresh');if(e>DONE+800)return;
+  el.style.setProperty('--e',e+'ms');void el.offsetWidth;el.classList.add('fresh');climb()}
+function climb(){if(!rev)return;const e=Date.now()-rev.t0,k=Math.min(1,Math.max(0,e-AT.score)/CLIMB),v=+(S.winners[rev.p]||{}).score||0;
+  $('w'+rev.p).querySelector('.score .d').textContent=score(v*(1-Math.pow(1-k,3)))}
+const left=()=>rev?Math.max(0,DONE-(Date.now()-rev.t0)):0; // ms until the reveal is complete; the panel holds its next button until then
+/* Timer based, not requestAnimationFrame: Chrome pauses frames when the window is covered. */
+function runCount(){const N=Math.max(1,Math.min(10,+S.settings.countSecs||5)),t0=Date.now();let last=0;
+  const tick=()=>{const n=N-Math.floor((Date.now()-t0)/1000);if(n<1){go(cur+1);return}
+    if(n===last)return;last=n;const b=$('cNum'),a=$('arc');b.textContent=n;b.classList.remove('pop');a.classList.remove('run');void b.offsetWidth;b.classList.add('pop');a.classList.add('run');beep(n===1?880:660,.12)};
+  timers.push(setInterval(tick,50));tick()}
+let lastNext=0;
+function next(){if(STEPS[cur].t==='count'||left()>0||Date.now()-lastNext<600)return;lastNext=Date.now();if(cur<STEPS.length-1)go(cur+1)} // a second press never cuts the countdown or a reveal
+function prev(){if(cur>0)go(cur-1)}
+
+/* ---------- background dots, confetti, sound, scaling ---------- */
+$('dots').innerHTML=Array.from({length:18},(_,i)=>{const r=n=>{const x=Math.sin((i+1)*n)*1e4;return x-Math.floor(x)},z=6+r(12.9)*5;
+  return `<i class="dot" style="left:${60+r(78.2)*1800}px;top:${215+r(37.7)*660}px;width:${z}px;height:${z}px;--dx:${r(5.1)*120-60}px;--dy:${-60-r(9.3)*160}px;animation-duration:${9+r(3.3)*9}s,${2+r(6.7)*3}s"></i>`}).join('');
+let conf=[],confRaf;
+function startConfetti(ms){const x=$('confetti').getContext('2d'),cols=['#f5d000','#fff27a','#e7dec4','#c9a227'],until=performance.now()+ms;
+  conf=Array.from({length:200},(_,i)=>({x:Math.random()*1920,y:-20-Math.random()*900,w:8+Math.random()*10,h:4+Math.random()*8,vy:3+Math.random()*4,vx:Math.random()*3-1.5,r:Math.random()*6,vr:Math.random()*.3-.15,c:cols[i%4]}));
+  const f=now=>{x.clearRect(0,0,1920,1080);conf.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.r+=p.vr;if(p.y>1100&&now<until){p.y=-20;p.x=Math.random()*1920}
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    conf=conf.filter(p=>p.y<1120);if(conf.length)confRaf=requestAnimationFrame(f)};confRaf=requestAnimationFrame(f)}
+function stopConfetti(){cancelAnimationFrame(confRaf);conf=[];$('confetti').getContext('2d').clearRect(0,0,1920,1080)}
+let AC;function beep(freq,dur){if(PREVIEW||!S.settings.sound)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+  o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(AC.destination);o.start();o.stop(t+dur+.05)}catch(e){}}
+['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{try{AC=AC||new AudioContext();AC.resume()}catch(e){}},true));
+function scale(){$('stage').style.transform=`scale(${Math.min(innerWidth/1920,innerHeight/1080)})`}
+addEventListener('resize',scale);
+
+/* ---------- link with control.html ---------- */
+let ctl=null,booted=false;
+function post(m){const w=ctl||window.opener||(window.parent!==window?window.parent:null);try{w&&w.postMessage({...m,app:'results',seq,left:left(),preview:PREVIEW},'*')}catch(e){}}
+function report(){if(booted)post({type:'status',cur})}
+addEventListener('message',e=>{const m=e.data;if(!m||m.app!=='results'||m.preview!==undefined)return;ctl=e.source;if(m.seq!==undefined)seq=m.seq;
+  if(m.type==='state'){S={settings:{...defaults().settings,...m.S.settings},winners:m.S.winners};if(!PREVIEW)DB.set('state',S);
+    paint();if(m.cur!==cur||!shown){shown=true;go(m.cur||0,true)}else report()} // same step: only the text changes, a running countdown goes on
+  else if(m.type==='go')go(m.i)});
+let shown=false;
+/* The first hello asks the panel for the live step; reporting our own step before that would reset the show after a reload. */
+function hello(){post({type:'hello',cur,boot:!booted});booted=true}
+setInterval(hello,1000);
+
+/* ---------- keys ---------- */
+const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+if(!PREVIEW){
+  addEventListener('dblclick',full);
+  addEventListener('keydown',e=>{const c=e.code;if(e.repeat)return;
+    if(['Space','ArrowRight','PageDown','Enter'].includes(c)){e.preventDefault();next()}
+    else if(['ArrowLeft','PageUp'].includes(c)){e.preventDefault();prev()}
+    else if(c==='KeyF')full()});
+  let t;addEventListener('mousemove',()=>{document.body.classList.remove('clean');clearTimeout(t);t=setTimeout(()=>document.body.classList.add('clean'),2500)});
+}
+document.fonts.ready.then(fitAll);
+(async()=>{scale();paint();if(!PREVIEW)await DB.open();
+  if(!window.opener&&!PREVIEW&&!shown){const s=await DB.get('state');if(s&&!shown){S={...s,settings:{...defaults().settings,...s.settings}};paint()}}
+  if(!shown)go(0,true);hello()})();
+</script>
+</body>
+</html>

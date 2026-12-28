@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم النتائج</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c160f;--p1:#132018;--p2:#18271c;--p3:#1f3123;--line:rgba(233,200,74,.18);--line2:rgba(255,255,255,.08);
+  --gold:#f5d000;--gold2:#e9c84a;--gold3:#c9a227;--txt:#f1efe4;--mut:#98a394;--ok:#3cc26a;--warn:#f0a020;--bad:#e05050;
+  --font:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.5 var(--font);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;padding:12px 22px;background:rgba(12,22,15,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.top h1{font-size:19px;color:var(--gold2);font-weight:700;white-space:nowrap}
+.conn span{white-space:nowrap}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+@media(max-width:980px){.ent{grid-template-columns:1fr}.elist{max-height:260px}.g4{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}}
+.top .sp{flex:1}
+.conn{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.conn i{width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.conn.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.conn.on{color:var(--txt)}
+.btn{background:var(--p3);border:1px solid var(--line2);border-radius:9px;padding:8px 14px;cursor:pointer;white-space:nowrap;transition:background .15s}
+.btn:hover{background:#28402d}
+.btn.pri{background:var(--gold);color:#1d1a0a;border-color:var(--gold);font-weight:700}
+.btn.pri:hover{background:#ffe03a}
+.btn.ghost{background:transparent}
+.btn.bad{color:#ffb0b0;border-color:rgba(224,80,80,.4)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 560px;gap:20px;padding:18px 22px 60px;align-items:start}
+@media(max-width:1250px){.wrap{grid-template-columns:1fr}.live{position:static!important}}
+.card{background:var(--p1);border:1px solid var(--line2);border-radius:14px}
+.approve{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:14px;border-radius:14px;border:1px solid}
+.approve.clean{background:rgba(60,194,106,.08);border-color:rgba(60,194,106,.35)}
+.approve.dirty{background:rgba(240,160,32,.1);border-color:rgba(240,160,32,.5)}
+.approve .msg{flex:1}
+.approve b{display:block;font-size:15px}
+.approve span{color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line2);border-radius:10px;padding:9px 16px;cursor:pointer}
+.tabs button.on{background:var(--p3);border-color:var(--gold3);color:var(--gold2);font-weight:700}
+.tabs .cnt{display:inline-block;margin-inline-start:6px;background:rgba(255,255,255,.08);border-radius:20px;padding:0 8px;font-size:12px}
+.pane{padding:18px}
+h3{font-size:15px;color:var(--gold2);margin:4px 0 12px}
+.note{color:var(--mut);font-size:13px}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0}
+.fld label{color:var(--mut);font-size:12.5px}
+.fld input,.fld select{background:#0f1b13;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;min-width:0}
+.fld input:focus,.fld select:focus{outline:1px solid var(--gold3)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 14px}
+.chk{display:flex;gap:8px;align-items:center;margin-bottom:12px;cursor:pointer}
+.imgf{display:flex;gap:10px;align-items:center}
+.imgf .th{width:62px;height:62px;border-radius:9px;background:#0f1b13;border:1px dashed var(--line2);overflow:hidden;flex:none;display:grid;place-items:center;color:var(--mut);font-size:11px}
+.imgf .th img{width:100%;height:100%;object-fit:cover}
+.imgf input[type=file]{min-width:0;flex:1;font-size:12px}
+/* winners */
+.pl{display:flex;gap:8px;margin-bottom:16px}
+.pl button{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--p2);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:right;min-width:0}
+.pl button.on{border-color:var(--gold3);background:var(--p3)}
+.pl b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvm{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pvm .btn.on{border-color:var(--gold3);color:var(--gold2);font-weight:700;background:var(--p3)}
+/* entries */
+.ent{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px}
+.elist{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto;padding-inline-end:4px}
+.ei{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--p2);border:1px solid transparent;cursor:pointer}
+.ei:hover{border-color:var(--line2)}
+.ei.on{border-color:var(--gold3);background:var(--p3)}
+.ei .av{width:38px;height:38px;border-radius:8px;background:#0f1b13;overflow:hidden;flex:none}
+.ei .av img{width:100%;height:100%;object-fit:cover}
+.ei .nm{flex:1;min-width:0}
+.ei .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ei .nm small{color:var(--mut)}
+.ei .sc{color:var(--gold2);font-weight:700}
+.miss{color:var(--warn)!important}
+.finalbox{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 16px;border-radius:12px;background:linear-gradient(180deg,#f2dc7a,#d8b84c);color:#1d1a0a}
+#score{width:130px;background:rgba(255,255,255,.45);border:1px solid rgba(0,0,0,.25);border-radius:8px;padding:4px 10px;text-align:center;direction:ltr;font-weight:700}
+#score.over{background:#ffd0d0;outline:2px solid var(--bad)}
+/* ranking */
+table.rk{width:100%;border-collapse:separate;border-spacing:0 6px}
+table.rk td{background:var(--p2);padding:10px 12px}
+table.rk td:first-child{border-radius:0 10px 10px 0}
+table.rk td:last-child{border-radius:10px 0 0 10px}
+table.rk th{color:var(--mut);font-weight:500;text-align:right;padding:0 12px;font-size:12.5px}
+table.rk tr.in td{background:var(--p3)}
+.place{display:inline-flex;align-items:center;justify-content:center;min-width:88px;padding:4px 10px;border-radius:8px;font-weight:700;font-size:13px}
+.pl1{background:linear-gradient(180deg,#fff27a,#f5c800);color:#1d1a0a}
+.pl2{background:linear-gradient(180deg,#f4f6f8,#b9c0c8);color:#1b1f24}
+.pl3{background:linear-gradient(180deg,#e7b07a,#b97a3f);color:#1d1307}
+.plx{background:rgba(233,200,74,.15);color:var(--gold2)}
+.plout{background:rgba(255,255,255,.05);color:var(--mut);font-weight:500}
+.tie{display:inline-block;margin-inline-start:6px;background:rgba(240,160,32,.18);color:var(--warn);border-radius:6px;padding:0 6px;font-size:12px}
+.mode{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pillm{padding:4px 10px;border-radius:20px;font-size:12.5px;background:rgba(255,255,255,.06)}
+.pillm.auto{background:rgba(60,194,106,.15);color:#8fe0a8}
+.pillm.man{background:rgba(240,160,32,.15);color:var(--warn)}
+/* live */
+.live{position:sticky;top:76px;display:flex;flex-direction:column;gap:12px}
+.pv{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000}
+.pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.pv .tag{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.6);border-radius:6px;padding:2px 8px;font-size:12px;color:var(--mut);z-index:2}
+.ctrl{display:grid;grid-template-columns:auto auto 1fr;gap:8px}
+.ctrl .next{font-size:18px;padding:12px}
+.nowbox{padding:12px 14px}
+.nowbox .k{color:var(--mut);font-size:12px}
+.nowbox .v{font-size:16px;font-weight:700}
+.nowbox .who{color:var(--gold2);font-size:13px}
+.steps{max-height:330px;overflow:auto;padding:6px}
+.st{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--mut)}
+.st:hover{background:var(--p2)}
+.st.done{color:#6c7a69}
+.st.cur{background:var(--gold);color:#1d1a0a;font-weight:700}
+.st .i{width:22px;text-align:center;font-size:12px;opacity:.7}
+.st .who{margin-inline-start:auto;font-size:12.5px;opacity:.85}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+kbd{background:#223226;border:1px solid var(--line2);border-radius:4px;padding:0 6px;font-family:inherit;font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--p3);border:1px solid var(--gold3);border-radius:10px;padding:10px 18px;transition:transform .3s;z-index:50}
+.toast.on{transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>لوحة تحكم النتائج</h1>
+  <div class="conn" id="conn"><i></i><span id="connT">شاشة الجمهور غير متصلة</span></div>
+  <div class="sp"></div>
+  <button class="btn" onclick="openAudience()">فتح شاشة الجمهور ↗</button>
+  <button class="btn ghost" onclick="exportData()">تصدير</button>
+  <button class="btn ghost" onclick="$('imp').click()">استيراد</button>
+  <input type="file" id="imp" accept=".json" hidden onchange="importData(this.files[0]);this.value=''">
+</div>
+<div class="wrap">
+  <main>
+    <div class="approve" id="approve"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="card pane" id="pane"></div>
+  </main>
+  <aside class="live">
+    <div class="pvm" id="pvm"></div>
+    <div class="pv"><iframe id="pv" src="index.html?preview=1" title="معاينة"></iframe></div>
+    <div class="note">المعاينة تعرض تعديلاتك قبل الاعتماد، والجمهور ما يشوفها.</div>
+    <div class="card nowbox"><div class="row" style="justify-content:space-between">
+      <div><div class="k">على شاشة الجمهور الآن</div><div class="v" id="nowV">—</div><div class="who" id="nowW"></div></div>
+      <div style="text-align:left"><div class="k">التالي</div><div class="v" id="nextV" style="font-size:14px">—</div><div class="who" id="nextW"></div></div>
+    </div></div>
+    <div class="ctrl">
+      <button class="btn" onclick="restart()">⟲ شاشة الانتظار</button>
+      <button class="btn" onclick="step(-1)">السابق</button>
+      <button class="btn pri next" id="nextB" onclick="step(1)">التالي ◀</button>
+    </div>
+    <div class="row note"><label class="chk" style="margin:0"><input type="checkbox" id="snd" onchange="setSound(this.checked)"> صوت دقات مع العداد</label>
+      <span style="margin-inline-start:auto"><kbd>مسافة</kbd> التالي · <kbd>←</kbd> السابق</span></div>
+    <div class="card steps" id="steps"></div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PLACE={1:'الأول',2:'الثاني',3:'الثالث'};
+const ORDER=[3,1,2]; // order of announcement
+const COLORS=['شعل','صفر','حمر','شقح','وضح','مجاهيم'];
+const $=id=>document.getElementById(id);
+const f2=n=>(+n||0).toFixed(2);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hasScore=w=>w.score!==''&&w.score!=null;
+const SAMPLE='اسم المالك';
+function defaults(){const w=(name,entry,score,net)=>({name,entry,score,net,owner:SAMPLE,camelImg:'',ownerImg:''});
+  return {rev:1,sentRev:0,winners:{1:w('الدرعية','5903',94,'1'),2:w('الناصرات','6214',90.5,'2'),3:w('الشعلة','5592',87.25,'3')},
+    settings:{line1:'مهرجان الملك عبدالعزيز للإبل - النسخة الحادية عشر',line2:'مزاين الابل - فردي - مفاريد بكار - حمر',cue:'ترقّبوا إعلان المراكز الفائزة...',
+      badge:'البث الرسمي لإعلان النتائج',foot:'منظومة التحكيم الرقمي — نادي الإبل',
+      hash:'#الزود_للذود',winLine1:'',winLine2:'',rankCap:'الترتيب النهائي',p1:'المركز الأول',p2:'المركز الثاني',p3:'المركز الثالث',netCap:'شاشة إعلان',netWord:'شبك',
+      ownTitle:'مالك المطية',ownCap:'المالك',lEntry:'رقم الاشتراك',lCat:'الفئة',lOwner:'المالك',lColor:'لون الشوط',colorText:'',scoreCap:'النتيجة النهائية',outOf:'100',
+      category:'مفاريد بكار',color:'حمر',countSecs:5,sound:false}}}
+let C=defaults(),sent=null,tab='winners',sel=3;
+
+const DB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('results-control',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');
+  q.onsuccess=()=>{this.db=q.result;res()};q.onerror=()=>res()}catch(e){res()}})},
+  get(k){return new Promise(res=>{if(!this.db)return res(null);const t=this.db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>res(null)})},
+  set(k,v){if(!this.db)return;try{this.db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}};
+let saveT;
+function touch(rer){C.rev++;clearTimeout(saveT);saveT=setTimeout(()=>{DB.set('C',C);syncPv()},300);renderApprove();if(rer)render()}
+const buildS=()=>structuredClone({settings:C.settings,winners:C.winners});
+function problems(){const p=[],w=C.winners;if(!C.settings.line1.trim())p.push('العنوان الرئيسي فاضي');
+  ORDER.forEach(n=>{const x=w[n],t='المركز '+PLACE[n];if(!x.name.trim())p.push(t+' بدون اسم ناقة');if(!x.owner.trim()||x.owner===SAMPLE)p.push(t+' بدون اسم مالك');
+    if(!x.camelImg)p.push(t+' بدون صورة ناقة');if(!x.ownerImg)p.push(t+' بدون صورة مالك');
+    if(!hasScore(x))p.push(t+' بدون نتيجة');else if(x.score<0||x.score>100)p.push(`نتيجة ${t} لازم تكون من 0 إلى 100`)});
+  [[1,2],[2,3]].forEach(([a,b])=>{if(hasScore(w[a])&&hasScore(w[b])){if(+w[a].score<+w[b].score)p.push(`نتيجة المركز ${PLACE[a]} أقل من المركز ${PLACE[b]}`);
+    else if(+w[a].score===+w[b].score)p.push(`نتيجة المركز ${PLACE[a]} تساوي المركز ${PLACE[b]}`)}});return p}
+
+/* same list as STEPS in index.html */
+const STEPS=[{t:'wait'},{t:'count'},{t:'win',p:3},{t:'count'},{t:'win',p:1},{t:'win',p:2}];
+const stepText=(s,i)=>s.t==='wait'?'شاشة الانتظار':s.t==='count'?'العداد قبل المركز '+PLACE[STEPS[i+1].p]:'إعلان المركز '+PLACE[s.p];
+const stepWho=(s,src)=>{if(s.t!=='win')return '';const w=src.winners[s.p];return `${w.name||'—'} ${f2(w.score)}`};
+
+/* ---------- link with the screens ---------- */
+let aud=null,audSeen=0,live=0,pvCur=0,pvMode=null,seq=1,adopted=false,busyUntil=0; // busyUntil: when the reveal on screen is complete // pvMode: null follows the live step, else a fixed step index
+const audOn=()=>!!aud&&!aud.closed&&Date.now()-audSeen<4500;
+const pv=$('pv');
+const toAud=m=>{try{if(aud&&!aud.closed)aud.postMessage({...m,app:'results',seq},'*')}catch(e){}};
+const toPv=m=>{try{pv.contentWindow.postMessage({...m,app:'results',seq},'*')}catch(e){}};
+function openAudience(){if(!sent)approve(true);
+  const w=window.open('index.html','sanam-results','popup=yes,width=1280,height=720');
+  if(w){aud=w;toast('اسحب النافذة لشاشة العرض ثم انقر عليها نقرتين لملء الشاشة')}else toast('المتصفح منع فتح النافذة — اسمح بالنوافذ المنبثقة')}
+addEventListener('message',e=>{const m=e.data;if(!m||m.app!=='results'||m.preview===undefined)return;
+  if(m.preview){if(e.source!==pv.contentWindow)return;pvCur=m.cur;if(m.type==='hello'&&m.boot)return syncPv(true);
+    if(m.seq===seq&&!audOn()&&pvMode===null){busyUntil=Date.now()+m.left;if(m.type==='status'&&pvCur!==live){live=pvCur;renderLive()}}return}
+  aud=e.source;audSeen=Date.now();renderConn();
+  if(m.type==='hello'&&m.boot){adopted=true;if(sent)toAud({type:'state',S:sent,cur:live});return}
+  if(!adopted){adopted=true;seq=m.seq} // this panel was reloaded mid-show: carry on from the step on screen
+  if(m.seq!==seq)return; // sent before our last command reached the screen: its step is out of date
+  busyUntil=Date.now()+m.left;
+  if(m.cur!==live){live=m.cur;renderLive();if(pvMode===null&&pvCur!==live)toPv({type:'go',i:live})}});
+setInterval(renderConn,1000);
+let pvT;function syncPv(now){clearTimeout(pvT);pvT=setTimeout(()=>toPv({type:'state',S:buildS(),cur:pvMode??live}),now?0:300)}
+function setPv(i){pvMode=i;syncPv(true);renderPvm()}
+function guard(){if(!sent){if(!confirm('ما اعتمدت البيانات للحين. أعتمدها وأرسلها لشاشة الجمهور الحين؟'))return false;approve(true)}
+  else if(C.rev!==C.sentRev&&!confirm('فيه تعديلات ما اعتمدتها — الجمهور بيشوف النسخة المعتمدة القديمة. تكمل؟'))return false;return true}
+function show(i){if(!guard())return;adopted=true;seq++;live=i;pvMode=null;toAud({type:'go',i});toPv({type:'go',i});renderLive();renderPvm()}
+let last=0;
+function step(d){if(d>0){if(STEPS[live].t==='count')return toast('العداد شغال، وينتقل لحاله');if(Date.now()<busyUntil)return toast('الكشف شغال، انتظر لين تطلع النتيجة');if(Date.now()-last<600)return;last=Date.now()}
+  const i=live+d;if(i>=0&&i<STEPS.length)show(i)}
+function goTo(i){if(i!==live&&confirm(`تنتقل على شاشة الجمهور إلى «${stepText(STEPS[i],i)}»؟`))show(i)}
+function restart(){if(live&&confirm('ترجع شاشة الجمهور لشاشة الانتظار؟'))show(0)}
+function setSound(on){C.settings.sound=on;DB.set('C',C);if(sent){sent.settings.sound=on;DB.set('sent',sent);toAud({type:'state',S:sent,cur:live})}}
+function approve(silent){const p=problems();
+  if(!silent&&p.length&&!confirm('تنبيه:\n• '+p.join('\n• ')+'\n\nتعتمد كذا؟'))return;
+  sent=buildS();C.sentRev=C.rev;DB.set('C',C);DB.set('sent',sent);toAud({type:'state',S:sent,cur:live});renderApprove();renderLive();toast('تم الاعتماد والإرسال لشاشة الجمهور')}
+
+/* ---------- render ---------- */
+function render(){renderTabs();renderPane();renderApprove();renderLive();renderPvm()}
+function renderConn(){const on=audOn();$('conn').classList.toggle('on',on);$('connT').textContent=on?'شاشة الجمهور متصلة':'شاشة الجمهور غير متصلة'}
+function renderApprove(){const dirty=C.rev!==C.sentRev,p=problems(),el=$('approve');el.className='approve '+(dirty?'dirty':'clean');
+  el.innerHTML=`<div class="msg">${dirty?`<b>⚠ فيه تعديلات ما اعتمدتها</b><span>${sent?'الجمهور يشوف النسخة المعتمدة السابقة.':'ما فيه بيانات معتمدة للحين.'}</span>`
+    :'<b>✓ البيانات معتمدة ومرسلة لشاشة الجمهور</b><span>أي تعديل بعد الحين ما يوصل للجمهور إلا بعد ما تعتمده.</span>'}
+    ${p.length?`<span class="miss" style="display:block;margin-top:4px">${p.map(esc).join(' · ')}</span>`:''}</div>
+    <button class="btn pri" onclick="approve()" ${dirty?'':'disabled'}>اعتماد وإرسال للشاشة</button>`}
+function renderTabs(){$('tabs').innerHTML=[['winners','الفائزون'],['race','الشوط'],['text','نصوص الشاشات']].map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${n}</button>`).join('')}
+function renderPvm(){$('pvm').innerHTML='<span class="note">المعاينة:</span>'+[[null,'البث الحالي'],[0,'الانتظار'],[2,'الثالث'],[4,'الأول'],[5,'الثاني']].map(([i,n])=>`<button class="btn sm ${pvMode===i?'on':''}" onclick="setPv(${i})">${n}</button>`).join('')}
+function renderLive(){const src=sent||buildS(),nx=STEPS[live+1];
+  $('nowV').textContent=stepText(STEPS[live],live);$('nowW').textContent=stepWho(STEPS[live],src);
+  $('nextV').textContent=nx?stepText(nx,live+1):'نهاية العرض';$('nextW').textContent=nx?stepWho(nx,src):'';$('nextB').disabled=!nx;
+  $('steps').innerHTML=STEPS.map((s,i)=>`<div class="st ${i===live?'cur':i<live?'done':''}" onclick="goTo(${i})"><span class="i num">${i+1}</span><span>${stepText(s,i)}</span><span class="who">${esc(stepWho(s,src))}</span></div>`).join('');
+  $('snd').checked=!!C.settings.sound}
+
+const get=path=>path.split('.').reduce((o,k)=>o?.[k],C);
+function set(path,v,rer){const ks=path.split('.');let o=C;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks.at(-1)]=v;touch(rer);if(!rer&&tab==='winners')renderPl()}
+function inp(label,path,type='text',extra=''){return `<div class="fld"><label>${label}</label><input type="${type}" value="${esc(get(path))}" ${extra}
+  oninput="set('${path}',this.type==='number'?(this.value===''?'':+this.value):this.value)"></div>`}
+function imgF(label,path){const v=get(path);return `<div class="fld"><label>${label}</label><div class="imgf"><div class="th">${v?`<img src="${v}">`:'لا يوجد'}</div>
+  <input type="file" accept="image/*" onchange="loadImg(this.files[0],'${path}')">${v?`<button class="btn sm bad" onclick="set('${path}','',true)">حذف</button>`:''}</div></div>`}
+function loadImg(file,path,max=1600){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);set(path,c.toDataURL(/png|svg/.test(file.type)?'image/png':'image/jpeg',.9),true)};
+  im.onerror=()=>toast('الصورة ما انفتحت، جرّب PNG أو JPG');im.src=r.result};r.readAsDataURL(file)}
+const plHtml=()=>ORDER.map((n,i)=>{const w=C.winners[n];return `<button class="${n===sel?'on':''}" onclick="sel=${n};renderPane()"><span class="row"><span class="place pl${n}">المركز ${PLACE[n]}</span><small class="note">يُعلن ${['أولاً','ثانياً','أخيراً'][i]}</small></span>
+  <b>${esc(w.name||'بدون اسم')}</b><small class="num ${hasScore(w)?'note':'miss'}">${hasScore(w)?f2(w.score):'بدون نتيجة'}</small></button>`}).join('');
+function renderPl(){const el=$('pl');if(el)el.innerHTML=plHtml()}
+function renderPane(){const P=$('pane');
+  if(tab==='winners'){const b=`winners.${sel}.`,others=[1,2,3].filter(n=>n!==sel);
+    P.innerHTML=`<div class="pl" id="pl">${plHtml()}</div>
+      <div class="g3">${inp('اسم الناقة',b+'name')}${inp('رقم الاشتراك',b+'entry')}${inp('رقم الشبك (اتركه فاضي إذا ما تبيه يظهر)',b+'net')}</div>
+      <div class="g2">${inp('اسم المالك',b+'owner')}${inp('النتيجة النهائية من 100',b+'score','number','min="0" max="100" step="any"')}</div>
+      <div class="g2">${imgF('صورة الناقة',b+'camelImg')}${imgF('صورة المالك',b+'ownerImg')}</div>
+      <div class="row"><span class="note">غلطت في المركز؟</span>${others.map(n=>`<button class="btn sm" onclick="swap(${n})">بدّله مع المركز ${PLACE[n]}</button>`).join('')}</div>`}
+  else if(tab==='text'){const s='settings.',long={line1:90,line2:90,winLine1:90,winLine2:90,cue:80,badge:60,foot:80,outOf:5},f=(l,k,x='')=>inp(l,s+k,'text',`maxlength="${long[k]||24}" ${x}`);
+    P.innerHTML=`<p class="note" style="margin-bottom:12px">أي خانة تفضيها يختفي كلامها من الشاشة. اضغط على أي خانة وتنتقل المعاينة لشاشتها.</p>
+      <section data-pv="0"><h3>شاشة الانتظار</h3>${f('العنوان الرئيسي','line1')}${f('العنوان الفرعي','line2')}
+        <div class="g2">${f('العبارة جنب النقطة','cue')}${f('الشارة فوق يمين (وتظهر مع العداد)','badge')}</div></section>
+      <section data-pv="0"><h3>أسفل كل الشاشات</h3><div class="g2">${f('السطر في الوسط','foot')}${f('الهاشتاق','hash','dir="rtl"')}</div></section>
+      <section data-pv="2"><h3>صفحة الفائز: فوق</h3><div class="g2">${f('العنوان الرئيسي','winLine1','placeholder="فاضي = نفس شاشة الانتظار"')}${f('العنوان الفرعي','winLine2','placeholder="فاضي = نفس شاشة الانتظار"')}</div>
+        <div class="g3">${f('فوق المركز','rankCap')}${f('فوق رقم الشبك','netCap')}${f('كلمة الشبك','netWord')}</div></section>
+      <div class="g3"><section data-pv="2">${f('اسم المركز الثالث','p3')}</section><section data-pv="4">${f('اسم المركز الأول','p1')}</section><section data-pv="5">${f('اسم المركز الثاني','p2')}</section></div>
+      <section data-pv="2"><h3>صفحة الفائز: المسميات</h3><div class="g2">${f('فوق صورة المالك','ownTitle')}${f('تحت صورة المالك','ownCap')}</div>
+        <div class="g4">${f('خانة رقم الاشتراك','lEntry')}${f('خانة الفئة','lCat')}${f('خانة المالك','lOwner')}${f('خانة لون الشوط','lColor')}</div>
+        <div class="g2">${f('فوق النتيجة','scoreCap')}${f('الرقم بعد النتيجة','outOf')}</div></section>
+      <button class="btn" onclick="resetText()">رجوع للنصوص الأصلية</button>`}
+  else{const s='settings.';P.innerHTML=`<h3>الشوط</h3>
+      <div class="g2">${inp('الفئة',s+'category')}${inp('ثواني العداد',s+'countSecs','number','min="1" max="10"')}</div>
+      <div class="g2"><div class="fld"><label>لون الشوط</label><select onchange="set('settings.color',this.value)">${COLORS.map(c=>`<option ${c===C.settings.color?'selected':''}>${c}</option>`).join('')}</select></div>${inp('كلمة ثانية بدل اسم اللون (اختياري)',s+'colorText')}</div>
+      <h3>البيانات</h3><button class="btn bad" onclick="resetAll()">مسح كل شي والرجوع للبيانات التجريبية</button>`}}
+const TEXT=['line1','line2','cue','badge','foot','hash','winLine1','winLine2','rankCap','p1','p2','p3','netCap','netWord','ownTitle','ownCap','lEntry','lCat','lOwner','lColor','scoreCap','outOf'];
+function resetText(){if(!confirm('ترجع كل النصوص للأصل؟ بيانات الفائزين ما تتغير.'))return;const d=defaults().settings;TEXT.forEach(k=>C.settings[k]=d[k]);touch(true)}
+document.addEventListener('focusin',e=>{const s=e.target.closest('[data-pv]');if(s&&pvMode!==+s.dataset.pv)setPv(+s.dataset.pv)}); // the preview shows the screen whose text is being edited
+function swap(n){const w=C.winners;[w[sel],w[n]]=[w[n],w[sel]];sel=n;touch(true)}
+
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({kind:'results',...C})],{type:'application/json'}));
+  a.download=`بيانات-النتائج-${new Date().toISOString().slice(0,10)}.json`;a.click()}
+function importData(f){if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(d.kind!=='results'||![1,2,3].every(n=>d.winners?.[n]))throw 0;
+  const b=defaults();C={...b,rev:C.rev+1,sentRev:C.sentRev,winners:Object.fromEntries([1,2,3].map(n=>[n,{...(C.winners[n].entry===d.winners[n].entry?C.winners[n]:{...b.winners[n],net:''}),...d.winners[n]}])),settings:{...C.settings,...d.settings}}; // what the file leaves out stays as it is; photos stay only for the same entry number
+  touch(true);toast('تم الاستيراد — راجع واعتمد')}
+  catch(e){alert('الملف غير صالح: لازم يكون تصدير من لوحة النتائج هذي')}})}
+function resetAll(){if(!confirm('مسح كل البيانات والصور والرجوع للبيانات التجريبية؟'))return;const r=C.rev,q=C.sentRev;C=defaults();C.rev=r;C.sentRev=q;touch(true)}
+let toastT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200)}
+addEventListener('keydown',e=>{if(e.repeat||e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase();if(e.target.matches('button')&&k===' ')return;
+  if(k===' '||k==='pagedown'||k==='arrowright'){e.preventDefault();step(1)}else if(k==='arrowleft'||k==='pageup'){e.preventDefault();step(-1)}});
+(async()=>{await DB.open();const c=await DB.get('C');if(c)C={...defaults(),...c,settings:{...defaults().settings,...c.settings}};sent=await DB.get('sent')||null;if(!sent)C.sentRev=0;render();syncPv(true)})();
+</script>
+</body>
+</html>
