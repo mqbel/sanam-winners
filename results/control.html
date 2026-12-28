@@ -27,6 +27,10 @@ input[type=number]{-moz-appearance:textfield}
 .conn i{width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 8px var(--bad)}
 .conn.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .conn.on{color:var(--txt)}
+.cl{background:none;border:1px solid var(--line2);border-radius:9px;padding:6px 12px;cursor:pointer}
+.cl.wait i{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+#cld ol{margin:0 20px 14px 0}#cld li{margin-bottom:6px}#cld b{white-space:nowrap}#cld a{color:var(--gold2)}
+#cld input{width:100%;background:var(--p1);border:1px solid var(--line2);border-radius:9px;padding:9px 12px;margin-bottom:14px;direction:ltr}
 .btn{background:var(--p3);border:1px solid var(--line2);border-radius:9px;padding:8px 14px;cursor:pointer;white-space:nowrap;transition:background .15s}
 .btn:hover{background:#28402d}
 .btn.pri{background:var(--gold);color:#1d1a0a;border-color:var(--gold);font-weight:700}
@@ -117,6 +121,7 @@ dialog p{white-space:pre-line;margin-bottom:16px;max-height:50vh;overflow:auto}
 <div class="top">
   <h1>لوحة تحكم النتائج</h1>
   <div class="conn" id="conn"><i></i><span id="connT">شاشة الجمهور غير متصلة</span></div>
+  <button class="conn cl" id="cl" onclick="cloudDlg()"><i></i><span id="clT"></span></button>
   <div class="sp"></div>
   <button class="btn ghost sm" onclick="exportData()">تصدير الكل</button>
   <button class="btn ghost sm" onclick="$('imp').click()">استيراد</button>
@@ -150,6 +155,15 @@ dialog p{white-space:pre-line;margin-bottom:16px;max-height:50vh;overflow:auto}
 </div>
 <div class="toast" id="toast"></div>
 <dialog id="dlg"><p id="dlgT"></p><div class="row"><button class="btn pri" id="dlgY">نعم</button><button class="btn" id="dlgN">لا</button></div></dialog>
+
+<dialog id="cld"><h3>الرفع التلقائي لقيت هب</h3>
+  <p class="note" id="cldS"></p>
+  <ol><li><a id="cldA" target="_blank" rel="noopener">افتح صفحة المفتاح في قيت هب</a></li>
+    <li>عند Repository access اختر <b>Only select repositories</b> ثم <b>sanam-winners</b></li>
+    <li>تأكد إن Contents على <b>Read and write</b>، واضغط <b>Generate token</b> وانسخه</li><li>الصقه هنا</li></ol>
+  <input type="password" id="cldK" autocomplete="off" placeholder="github_pat_..." onkeydown="if(event.key==='Enter')setKey(this.value)">
+  <p class="note">المفتاح ينحفظ في هذا المتصفح فقط. وكل شوط تحفظه يصير عام: الأسماء والصور والنتائج، حتى قبل إعلانها.</p>
+  <div class="row"><button class="btn pri" onclick="setKey($('cldK').value)">تفعيل</button><button class="btn" onclick="$('cld').close()">إغلاق</button><button class="btn bad" id="cldOff" onclick="dropKey()">إيقاف الرفع</button></div></dialog>
 
 <script src="races.js?v=2"></script> <!-- raise the number when races.js changes, so browsers drop the old copy -->
 <script>
@@ -251,7 +265,7 @@ const otherRace=()=>!!sent&&[1,2,3].every(n=>['entry','name'].some(k=>sent.winne
 async function approve(silent){const p=problems(),onAir=cur===air;
   if(!silent&&p.length&&!await ask('تنبيه:\n• '+p.join('\n• ')+'\n\nتعتمد كذا؟'))return false;
   const back=onAir&&live>0&&otherRace();if(back){live=0;seq++;adopted=true;busyUntil=0;pvMode=null}
-  sent=buildS();C.sentRev=C.rev;save();DB.set(key('sent',cur),sent);if(onAir)toAud({type:'state',S:sent,cur:live});
+  sent=buildS();C.sentRev=C.rev;save();DB.set(key('sent',cur),sent);syncUp();if(onAir)toAud({type:'state',S:sent,cur:live});
   syncPv(true);renderRaces();renderApprove();renderLive();renderPvm();
   toast(back?'بيانات شوط جديد: تم الاعتماد ورجعت الشاشة للانتظار':onAir?'تم الحفظ والاعتماد والإرسال لشاشة الجمهور':`تم حفظ واعتماد «${raceName(cur)}»`);return true}
 
@@ -343,12 +357,16 @@ async function importData(f){if(!f)return;let d;try{d=JSON.parse(await f.text())
   else ask('الملف غير صالح: لازم يكون تصدير من لوحة النتائج هذي',true)}
 async function resetAll(){if(!await ask(`تمسح بيانات وصور «${raceName(cur)}» وترجعها للبداية؟ باقي الأشواط ما تتأثر.`))return;C={...defaults(cur),rev:C.rev,sentRev:C.sentRev};touch(true)}
 let toastT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200)}
-addEventListener('keydown',e=>{if(e.repeat||$('dlg').open||e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase();if(e.target.matches('button')&&k===' ')return;
+addEventListener('keydown',e=>{if(e.repeat||document.querySelector('dialog[open]')||e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase();if(e.target.matches('button')&&k===' ')return;
   if(k===' '||k==='pagedown'||k==='arrowright'){e.preventDefault();step(1)}else if(k==='arrowleft'||k==='pageup'){e.preventDefault();step(-1)}});
 addEventListener('pagehide',()=>{if(saveT)save()});
+</script>
+<script src="cloud.js?v=1"></script>
+<script>
+$('cldA').href=KEY_URL;
 (async()=>{await DB.open();
   await Promise.all(R.map(async(r,i)=>{const c=await DB.get(key('C',i));if(c)r.C={...r.C,...c,settings:{...r.C.settings,...c.settings}};r.sent=await DB.get(key('sent',i))||null;if(!r.sent)r.C.sentRev=0}));
-  const at=async k=>{const v=await DB.get(k);return R[v]?v:0};air=await at('air');cur=await at('cur');({C,sent}=R[cur]);render();syncPv(true)})();
+  const at=async k=>{const v=await DB.get(k);return R[v]?v:0};air=await at('air');cur=await at('cur');({C,sent}=R[cur]);render();syncPv(true);startCloud()})();
 </script>
 </body>
 </html>
