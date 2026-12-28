@@ -105,8 +105,10 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);co
 .name .d,.nm .d,.tag .d{display:inline-block}
 .nm .d{display:-webkit-box}
 .ph .d{position:absolute;inset:0}
+.flag{position:absolute;z-index:1;right:12px;bottom:10px;width:216px;height:168px;object-fit:contain;transform-origin:92% 100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
 .fresh .d{animation:data .65s calc(var(--d) - var(--e)) cubic-bezier(.2,.9,.25,1) both}
 .fresh .ph .d{animation:iris 1s calc(var(--d) - var(--e)) cubic-bezier(.3,.8,.2,1) both}
+.fresh .flag{animation:raise .7s calc(var(--d) - var(--e)) cubic-bezier(.2,1.1,.3,1) both}
 .fresh .name .d,.fresh .score .d{animation:slam .55s calc(var(--d) - var(--e)) cubic-bezier(.2,1.1,.3,1) both}
 /* a faint light breathes over the empty boxes while waiting, then a bright one sweeps each box as its data opens */
 .fresh .s::before{content:"";position:absolute;inset:0;background:rgba(245,208,0,.13);animation:breathe 1s calc(.6s - var(--e)) ease-in-out 2 both}
@@ -114,6 +116,7 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);co
 .fresh .score{animation:land .7s calc(var(--end) - var(--e)) ease-out}
 @keyframes data{from{opacity:0;transform:translateY(26px) scale(1.25);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes iris{from{clip-path:circle(0% at 50% 50%);transform:scale(1.3);filter:brightness(2.4)}to{clip-path:circle(75% at 50% 50%);transform:none;filter:brightness(1)}}
+@keyframes raise{from{opacity:0;transform:translateY(105%) rotate(14deg)}to{opacity:1;transform:none}}
 @keyframes slam{from{opacity:0;transform:scale(2.4);filter:blur(16px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes breathe{0%,100%{opacity:0}50%{opacity:1}}
 @keyframes sweep{from{transform:translateX(-190%) skewX(-18deg)}to{transform:translateX(250%) skewX(-18deg)}}
@@ -190,8 +193,8 @@ const USER=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 
 /* ---------- rendering ---------- */
 /* Reveal timeline in ms from the moment the layout appears: 600 to come in, 2000 of empty layout, then the data. */
-const T0=2600,AT={net:T0,entry:T0,cat:T0+250,color:T0+500,camel:T0+900,name:T0+1700,owner:T0+2500,score:T0+3400},CLIMB=1600,DONE=AT.score+CLIMB;
-const photo=(src,alt,d)=>`<div class="ph s" style="--d:${d}ms"><div class="d">${src?`<img class="bg" src="${src}" alt=""><img class="fg" src="${src}" alt="">`:alt}</div></div>`;
+const T0=2600,AT={net:T0,entry:T0,cat:T0+250,color:T0+500,camel:T0+900,name:T0+1700,owner:T0+2500,flag:T0+3000,score:T0+3400},CLIMB=1600,DONE=AT.score+CLIMB;
+const photo=(src,alt,d,extra='')=>`<div class="ph s" style="--d:${d}ms"><div class="d">${src?`<img class="bg" src="${src}" alt=""><img class="fg" src="${src}" alt="">`:alt}</div>${extra}</div>`;
 const score=v=>(+v||0).toFixed(2);
 function fit(el,max,min=16){ // long text shrinks instead of being cut
   el.style.fontSize=max+'px';const w=el.clientWidth-parseFloat(getComputedStyle(el).paddingLeft)*2,r=document.createRange();r.selectNodeContents(el);
@@ -206,7 +209,7 @@ function paint(){const s=S.settings;
       w.owner&&[s.lOwner,`<b class="fitv d">${esc(w.owner)}</b>`,AT.owner],chip&&[s.lColor,chip,AT.color]].filter(Boolean);
     $('w'+p).innerHTML=`<div class="hd"><div class="a">${esc(s.winLine1||s.line1)}</div><div class="b">${esc(s.winLine2||s.line2)}</div></div>
       <div class="tags">${w.net?`<div class="tag net"><small>${esc(s.netCap)}</small><b>${esc(s.netWord)} <span class="d" style="--d:${AT.net}ms">${esc(w.net)}</span></b></div>`:''}${s.rankCap||s['p'+p]?`<div class="tag rk"><small>${esc(s.rankCap)}</small><b>${esc(s['p'+p])}</b></div>`:''}</div>
-      <div class="grid"><div class="own"><div class="cap">${s.ownTitle?USER:''}<span>${esc(s.ownTitle)}</span></div><div class="pcard">${photo(w.ownerImg,PERSON,AT.owner)}<div class="nm"><small>${esc(s.ownCap)}</small><b class="d" style="--d:${AT.owner}ms">${esc(w.owner||'—')}</b></div></div></div>
+      <div class="grid"><div class="own"><div class="cap">${s.ownTitle?USER:''}<span>${esc(s.ownTitle)}</span></div><div class="pcard">${photo(w.ownerImg,PERSON,AT.owner,`<img class="flag" style="--d:${AT.flag}ms" src="flag-${p}.png" alt="">`)}<div class="nm"><small>${esc(s.ownCap)}</small><b class="d" style="--d:${AT.owner}ms">${esc(w.owner||'—')}</b></div></div></div>
         <div class="cam">${photo(w.camelImg,CAMEL,AT.camel)}</div>
         <div class="info"><div class="name s" style="--d:${AT.name}ms"><span class="d">${esc(w.name||'—')}</span></div>${rows.map(([k,v,d])=>`<div class="rw s" style="--d:${d}ms"><span>${k}</span>${v}</div>`).join('')}
           <div class="score s" style="--d:${AT.score}ms;--end:${DONE}ms"><small>${esc(s.scoreCap)}</small><div class="v num"><b class="d">${score(w.score)}</b>${s.outOf?`<i dir="ltr">${esc(s.outOf)} /</i>`:''}</div></div></div></div>`;$('w'+p).classList.remove('fresh')});
