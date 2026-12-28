@@ -58,7 +58,8 @@ async function pull(only){let list;try{list=await(await gh(`contents/${GH.dir.sl
   for(let i=0;i<N;i++){if(only!==undefined&&i!==only)continue;const f=list.find(x=>x.name===`race-${i+1}.json`);
     if(!f||f.sha===cl[i].sha||cl[i].old.includes(f.sha))continue;
     const d=await(await gh('git/blobs/'+f.sha,{headers:{Accept:'application/vnd.github.raw+json'}})).json();if(d?.kind!=='results-cloud'||!okRace(d))continue;
-    for(const n of [1,2,3])for(const k of ['camelImg','ownerImg'])d.winners[n][k]=await getImg(d.winners[n][k]);
+    cloudState('wait',`جاري تنزيل الشوط ${i+1}…`);
+    await Promise.all([1,2,3].flatMap(n=>['camelImg','ownerImg'].map(async k=>{d.winners[n][k]=await getImg(d.winners[n][k])})));
     while($('dlg').open)await new Promise(r=>setTimeout(r,300));
     if(audOn())return;
     const mine=()=>R[i].sent?R[i].C.rev!==R[i].C.sentRev||pending(i):R[i].C.rev>1;
@@ -70,7 +71,9 @@ async function pull(only){let list;try{list=await(await gh(`contents/${GH.dir.sl
     if(i===air)renderLive();
     toast(`وصلت آخر نسخة من «${raceName(i)}»`)}}
 let pulledAt=0;
-async function sync(){if(!audOn()&&!busy&&Date.now()-pulledAt>120000){pulledAt=Date.now();busy=true;try{await pull()}catch(e){if(e.status===401){keyBad=true;busy=false;return cloudState('bad','المفتاح ما اشتغل — اضغط هنا')}}busy=false}
+async function sync(){if(!audOn()&&!busy&&Date.now()-pulledAt>120000){pulledAt=Date.now();busy=true;let bad=null;try{await pull()}catch(e){bad=e}busy=false;
+    if(bad?.status===401){keyBad=true;return cloudState('bad','المفتاح ما اشتغل — اضغط هنا')}
+    if(bad){pulledAt=0;clearTimeout(retryT);retryT=setTimeout(sync,bad.status===403?120000:10000);return cloudState('bad','ما قدرت أجيب آخر البيانات، بعيد المحاولة')}} // new photos can take GitHub a few seconds to serve
   return syncUp()}
 
 function cloudDlg(){$('cldK').value='';$('cldOff').hidden=!ghKey;$('cldS').textContent=ghKey?(keyBad?'المفتاح الحالي ما اشتغل. حط واحد جديد.':'الرفع التلقائي مفعّل على هذا المتصفح.'):'';$('cld').showModal()}

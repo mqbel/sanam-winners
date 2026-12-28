@@ -361,7 +361,7 @@ addEventListener('keydown',e=>{if(e.repeat||document.querySelector('dialog[open]
   if(k===' '||k==='pagedown'||k==='arrowright'){e.preventDefault();step(1)}else if(k==='arrowleft'||k==='pageup'){e.preventDefault();step(-1)}});
 addEventListener('pagehide',()=>{if(saveT)save()});
 </script>
-<script src="cloud.js?v=1"></script>
+<script src="cloud.js?v=2"></script>
 <script>
 $('cldA').href=KEY_URL;
 (async()=>{await DB.open();
