@@ -162,6 +162,7 @@ kbd{background:#223226;border:1px solid var(--line2);border-radius:4px;padding:0
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="races.js"></script>
 <script>
 const PLACE={1:'الأول',2:'الثاني',3:'الثالث'};
 const ORDER=[3,1,2]; // order of announcement
@@ -281,7 +282,8 @@ function renderPane(){const P=$('pane');
         <div class="g4">${f('خانة رقم الاشتراك','lEntry')}${f('خانة الفئة','lCat')}${f('خانة المالك','lOwner')}${f('خانة لون الشوط','lColor')}</div>
         <div class="g2">${f('فوق النتيجة','scoreCap')}${f('الرقم بعد النتيجة','outOf')}</div></section>
       <button class="btn" onclick="resetText()">رجوع للنصوص الأصلية</button>`}
-  else{const s='settings.';P.innerHTML=`<h3>الشوط</h3>
+  else{const s='settings.';P.innerHTML=`<h3>أشواط جاهزة</h3><div class="row" style="margin-bottom:16px">${RACES.map((r,i)=>`<button class="btn" onclick="loadRace(${i})">${esc(r.title)}</button>`).join('')}</div>
+      <h3>الشوط</h3>
       <div class="g2">${inp('الفئة',s+'category')}${inp('ثواني العداد',s+'countSecs','number','min="1" max="10"')}</div>
       <div class="g2"><div class="fld"><label>لون الشوط</label><select onchange="set('settings.color',this.value)">${COLORS.map(c=>`<option ${c===C.settings.color?'selected':''}>${c}</option>`).join('')}</select></div>${inp('كلمة ثانية بدل اسم اللون (اختياري)',s+'colorText')}</div>
       <h3>البيانات</h3><button class="btn bad" onclick="resetAll()">مسح كل شي والرجوع للبيانات التجريبية</button>`}}
@@ -292,15 +294,17 @@ function swap(n){const w=C.winners;[w[sel],w[n]]=[w[n],w[sel]];sel=n;touch(true)
 
 function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({kind:'results',...C})],{type:'application/json'}));
   a.download=`بيانات-النتائج-${new Date().toISOString().slice(0,10)}.json`;a.click()}
+/* What the data leaves out stays as it is; photos stay only for the same entry number. */
+function load(d){const b=defaults();C={...C,winners:Object.fromEntries([1,2,3].map(n=>[n,{...(C.winners[n].entry===d.winners[n].entry?C.winners[n]:{...b.winners[n],net:''}),...d.winners[n]}])),settings:{...C.settings,...d.settings}}}
+function loadRace(i){const r=RACES[i];if(!r||!confirm(`تعبّي بيانات «${r.title}» بدل البيانات الحالية؟`))return;load(r);touch(true);toast('تعبّت البيانات — راجع واعتمد')}
 function importData(f){if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(d.kind!=='results'||![1,2,3].every(n=>d.winners?.[n]))throw 0;
-  const b=defaults();C={...b,rev:C.rev+1,sentRev:C.sentRev,winners:Object.fromEntries([1,2,3].map(n=>[n,{...(C.winners[n].entry===d.winners[n].entry?C.winners[n]:{...b.winners[n],net:''}),...d.winners[n]}])),settings:{...C.settings,...d.settings}}; // what the file leaves out stays as it is; photos stay only for the same entry number
-  touch(true);toast('تم الاستيراد — راجع واعتمد')}
+load(d);touch(true);toast('تم الاستيراد — راجع واعتمد')}
   catch(e){alert('الملف غير صالح: لازم يكون تصدير من لوحة النتائج هذي')}})}
 function resetAll(){if(!confirm('مسح كل البيانات والصور والرجوع للبيانات التجريبية؟'))return;const r=C.rev,q=C.sentRev;C=defaults();C.rev=r;C.sentRev=q;touch(true)}
 let toastT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200)}
 addEventListener('keydown',e=>{if(e.repeat||e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase();if(e.target.matches('button')&&k===' ')return;
   if(k===' '||k==='pagedown'||k==='arrowright'){e.preventDefault();step(1)}else if(k==='arrowleft'||k==='pageup'){e.preventDefault();step(-1)}});
-(async()=>{await DB.open();const c=await DB.get('C');if(c)C={...defaults(),...c,settings:{...defaults().settings,...c.settings}};sent=await DB.get('sent')||null;if(!sent)C.sentRev=0;render();syncPv(true)})();
+(async()=>{await DB.open();const c=await DB.get('C');if(c)C={...defaults(),...c,settings:{...defaults().settings,...c.settings}};else if(RACES[0]){load(RACES[0]);C.rev++}sent=await DB.get('sent')||null;if(!sent)C.sentRev=0;render();syncPv(true)})();
 </script>
 </body>
 </html>
