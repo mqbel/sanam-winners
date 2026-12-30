@@ -99,12 +99,9 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);co
 .score small{font-size:25px;font-weight:600;line-height:1.3}
 .score .v{direction:rtl;display:flex;align-items:baseline;gap:14px;font-weight:700;line-height:1.05}
 .score .v b{font-size:92px;direction:ltr;min-width:2.5ch}.score .v i{font-style:normal;font-size:38px;opacity:.6}
-/* Reveal: the empty layout comes in first, holds two seconds, then each piece of data (.d) opens in turn, the score last.
+/* Reveal: the empty layout fades in at once, then each piece of data (.d) opens in turn. The owner's photo comes last, after the score has settled.
    --d is when a piece opens. --e is the time already elapsed, so a correction approved mid-reveal carries on from the same moment. */
-.fresh .cam{animation:zoom .6s calc(0s - var(--e)) cubic-bezier(.2,.9,.3,1) both}
-.fresh .own{animation:fromR .6s calc(0s - var(--e)) cubic-bezier(.2,.9,.3,1) both}
-.fresh .info{animation:fromL .6s calc(0s - var(--e)) cubic-bezier(.2,.9,.3,1) both}
-.fresh .tags{animation:down .6s calc(0s - var(--e)) both}
+.fresh .own,.fresh .cam,.fresh .info,.fresh .tags{animation:fade .35s calc(0s - var(--e)) ease-out both}
 .name,.rw,.score,.ph{position:relative;overflow:hidden}
 .name .d,.tag .d{display:inline-block}
 .ph .d{position:absolute;inset:0}
@@ -114,21 +111,16 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:var(--font);co
 .fresh .ph .d{animation:iris 1s calc(var(--d) - var(--e)) cubic-bezier(.3,.8,.2,1) both}
 .fresh .flag{animation:raise .7s calc(var(--d) - var(--e)) cubic-bezier(.2,1.1,.3,1) both}
 .fresh .name .d,.fresh .score .d{animation:slam .55s calc(var(--d) - var(--e)) cubic-bezier(.2,1.1,.3,1) both}
-/* a faint light breathes over the empty boxes while waiting, then a bright one sweeps each box as its data opens */
-.fresh .s::before{content:"";position:absolute;inset:0;background:rgba(245,208,0,.13);animation:breathe 1s calc(.6s - var(--e)) ease-in-out 2 both}
+/* a bright light sweeps each box as its data opens */
 .fresh .s::after{content:"";position:absolute;z-index:2;top:-20%;bottom:-20%;left:0;width:60%;background:linear-gradient(90deg,transparent,rgba(255,244,190,.75),transparent);animation:sweep .8s calc(var(--d) - var(--e)) ease-out both}
 .fresh .score{animation:land .7s calc(var(--end) - var(--e)) ease-out}
 @keyframes data{from{opacity:0;transform:translateY(26px) scale(1.25);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes iris{from{clip-path:circle(0% at 50% 50%);transform:scale(1.3);filter:brightness(2.4)}to{clip-path:circle(75% at 50% 50%);transform:none;filter:brightness(1)}}
 @keyframes raise{from{opacity:0;transform:scale(.2) rotate(35deg)}50%{opacity:1}to{opacity:1;transform:none}}
 @keyframes slam{from{opacity:0;transform:scale(2.4);filter:blur(16px)}to{opacity:1;transform:none;filter:blur(0)}}
-@keyframes breathe{0%,100%{opacity:0}50%{opacity:1}}
 @keyframes sweep{from{transform:translateX(-190%) skewX(-18deg)}to{transform:translateX(250%) skewX(-18deg)}}
 @keyframes land{0%{transform:none}35%{transform:scale(1.06);box-shadow:0 0 110px 10px var(--pc)}100%{transform:none}}
-@keyframes zoom{from{opacity:0;transform:scale(.92)}}
-@keyframes fromR{from{opacity:0;transform:translateX(60px)}}
-@keyframes fromL{from{opacity:0;transform:translateX(-60px)}}
-@keyframes down{from{opacity:0;transform:translateY(-20px)}}
+@keyframes fade{from{opacity:0}}
 
 #hint{position:fixed;bottom:10px;left:10px;font-size:12px;color:rgba(255,255,255,.5);z-index:20;transition:opacity .5s}
 body.clean #hint,body.preview #hint{opacity:0}
@@ -196,8 +188,8 @@ const PERSON=`<svg viewBox="0 0 334 440" preserveAspectRatio="xMidYMid slice"><r
 const USER=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2z"/></svg>`;
 
 /* ---------- rendering ---------- */
-/* Reveal timeline in ms from the moment the layout appears: 600 to come in, 2000 of empty layout, then the data. */
-const T0=2600,AT={net:T0,entry:T0,cat:T0+250,color:T0+500,camel:T0+900,name:T0+1700,owner:T0+2500,flag:T0+3000,score:T0+3400},CLIMB=1600,DONE=AT.score+CLIMB;
+/* Reveal timeline in ms from the moment the layout appears: 350 to fade in, the data, the score counting up to LAND, then the owner's photo, name strip and flag. */
+const T0=350,CLIMB=1200,LAND=T0+2050+CLIMB,AT={net:T0,entry:T0,cat:T0+200,ownerRow:T0+400,color:T0+600,camel:T0+900,name:T0+1500,score:T0+2050,owner:LAND+100,flag:LAND+600},DONE=LAND+1000;
 const photo=(src,alt,d)=>`<div class="ph s" style="--d:${d}ms"><div class="d">${src?`<img class="bg" src="${esc(src)}" alt=""><img class="fg" src="${esc(src)}" alt="">`:alt}</div></div>`;
 const score=v=>(+v||0).toFixed(2);
 function fit(el,max,min=16){ // long text shrinks instead of being cut
@@ -210,13 +202,13 @@ function paint(){const s=S.settings;
   $('badge').textContent=s.badge;$('badge').style.display=s.badge?'':'none';$('wP').style.display=s.cue?'':'none';
   const chip=s.color?`<b class="chip d" style="background:${COLORS[s.color]||'#555'};color:${DARK.includes(s.color)?'#fff':'#1a1509'}">${esc(s.colorText||s.color)}</b>`:'';
   [1,2,3].forEach(p=>{const w=S.winners[p]||{},rows=[w.entry&&[s.lEntry,`<b class="num fitv d">${esc(w.entry)}</b>`,AT.entry],s.category&&[s.lCat,`<b class="cat fitv d">${esc(s.category)}</b>`,AT.cat],
-      w.owner&&[s.lOwner,`<b class="fitv d">${esc(w.owner)}</b>`,AT.owner],chip&&[s.lColor,chip,AT.color]].filter(Boolean);
+      w.owner&&[s.lOwner,`<b class="fitv d">${esc(w.owner)}</b>`,AT.ownerRow],chip&&[s.lColor,chip,AT.color]].filter(Boolean);
     $('w'+p).innerHTML=`<div class="hd"><div class="a">${esc(s.winLine1||s.line1)}</div><div class="b">${esc(s.winLine2||s.line2)}</div></div>
       <div class="tags">${w.net?`<div class="tag net"><small>${esc(s.netCap)}</small><b>${esc(s.netWord)} <span class="d" style="--d:${AT.net}ms">${esc(w.net)}</span></b></div>`:''}${s.rankCap||s['p'+p]?`<div class="tag rk"><small>${esc(s.rankCap)}</small><b>${esc(s['p'+p])}</b></div>`:''}</div>
       <div class="grid"><div class="own"><div class="cap">${s.ownTitle?USER:''}<span>${esc(s.ownTitle)}</span></div><div class="pcard">${photo(w.ownerImg,PERSON,AT.owner)}<div class="nm"><small>${esc(s.ownCap)}</small><b class="d" style="--d:${AT.owner}ms">${esc(w.owner||'—')}</b></div></div><img class="flag" style="--d:${AT.flag}ms" src="flag-${p}.png" alt=""></div>
         <div class="cam">${photo(w.camelImg,CAMEL,AT.camel)}</div>
         <div class="info"><div class="name s" style="--d:${AT.name}ms"><span class="d">${esc(w.name||'—')}</span></div>${rows.map(([k,v,d])=>`<div class="rw s" style="--d:${d}ms"><span>${esc(k)}</span>${v}</div>`).join('')}
-          <div class="score s" style="--d:${AT.score}ms;--end:${DONE}ms"><small>${esc(s.scoreCap)}</small><div class="v num"><b class="d">${score(w.score)}</b>${s.outOf?`<i dir="ltr">${esc(s.outOf)} /</i>`:''}</div></div></div></div>`;$('w'+p).classList.remove('fresh')});
+          <div class="score s" style="--d:${AT.score}ms;--end:${LAND}ms"><small>${esc(s.scoreCap)}</small><div class="v num"><b class="d">${score(w.score)}</b>${s.outOf?`<i dir="ltr">${esc(s.outOf)} /</i>`:''}</div></div></div></div>`;$('w'+p).classList.remove('fresh')});
   fitAll();resume()}
 const width=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width/($('stage').getBoundingClientRect().width/1920||1)};
 function cap(el,max,room){el.style.fontSize=max+'px';const w=width(el);if(w>room)el.style.fontSize=Math.max(10,Math.floor(max*room/w))+'px'} // for boxes that grow with their text
