@@ -1,6 +1,6 @@
 {
  "kind": "results-cloud",
- "at": "2026-12-30T18:56:24.303Z",
+ "at": "2026-12-30T19:14:46.552Z",
  "settings": {
   "line1": "مهرجان الملك عبدالعزيز للإبل - النسخة الحادية عشر",
   "line2": "شوط سنام الرقمي لفئة فرديّة رقميّة شقح",
@@ -36,7 +36,7 @@
    "entry": "P-AE336796",
    "score": 98.56,
    "net": "",
-   "camelImg": "",
+   "camelImg": "6c931e5488e67b9769f50007.webp",
    "ownerImg": "3918cd3f0710030eeed496cb.webp"
   },
   "2": {
@@ -45,7 +45,7 @@
    "entry": "P-9EDF1898",
    "score": 98.32,
    "net": "",
-   "camelImg": "",
+   "camelImg": "9c591cc6c652b012edbda0ab.webp",
    "ownerImg": "c66625e95d12f9643e3dbe0f.webp"
   },
   "3": {
@@ -54,7 +54,7 @@
    "entry": "P-6A3FA728",
    "score": 96.84,
    "net": "",
-   "camelImg": "",
+   "camelImg": "28d855f0be37283cc2e4b293.webp",
    "ownerImg": "63a715a3b4182239c8f45f13.webp"
   }
  }
